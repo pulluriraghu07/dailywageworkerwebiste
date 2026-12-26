@@ -639,7 +639,19 @@ async function loadAvailableJobsForWorker() {
       return;
     }
 
-    container.innerHTML = jobs.map(j => `
+    let appliedJobIds = new Set();
+    if (currentWorkerSession && currentWorkerSession.id) {
+      try {
+        const myApps = await window.api.getWorkerApplications(currentWorkerSession.id);
+        appliedJobIds = new Set((myApps || []).map(a => a.job_id));
+      } catch (e) {
+        // Ignore if new worker has no applications yet
+      }
+    }
+
+    container.innerHTML = jobs.map(j => {
+      const alreadyApplied = appliedJobIds.has(j.id);
+      return `
       <div class="job-item-card">
         <div style="display:flex;align-items:center;gap:16px;">
           <div class="job-icon-box">${j.icon || '🏗'}</div>
@@ -663,12 +675,14 @@ async function loadAvailableJobsForWorker() {
             <div class="job-wage-badge">₹${j.daily_wage}/day</div>
             <div style="font-size:0.75rem;color:var(--muted)">Guaranteed Daily Pay</div>
           </div>
-          <button class="btn-primary" style="padding:10px 22px;font-size:0.88rem" onclick="applyToJob('${j.id}')">
-            ${t('btn.apply')}
-          </button>
+          ${alreadyApplied
+            ? `<button class="btn-secondary" style="padding:10px 22px;font-size:0.88rem;color:var(--accent2);border-color:var(--accent2)" disabled>✓ Applied</button>`
+            : `<button class="btn-primary" style="padding:10px 22px;font-size:0.88rem" onclick="applyToJob('${j.id}')">${t('btn.apply')}</button>`
+          }
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   } catch (err) {
     container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--danger)">Error loading jobs. Please try again.</div>`;
   }
@@ -865,7 +879,15 @@ async function loadAdminMyJobs() {
 
   try {
     const jobs = await window.api.getJobs();
-    container.innerHTML = jobs.map(j => `
+    if (!jobs.length) {
+      container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted)">No job requests posted yet. Click "+ Post New" to create one!</div>`;
+      return;
+    }
+
+    container.innerHTML = jobs.map(j => {
+      const nextStatus = j.status === 'live' ? 'open' : 'live';
+      const toggleLabel = j.status === 'live' ? 'Pause Live' : 'Set Live';
+      return `
       <div class="job-card">
         <div style="display:flex;align-items:center;gap:16px">
           <div class="job-icon-box">${j.icon || '🏗'}</div>
@@ -883,14 +905,39 @@ async function loadAdminMyJobs() {
             </div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span class="status-pill ${j.status === 'live' ? 'status-live' : 'status-open'}">${j.status === 'live' ? '🟢 Live' : '🔔 Open'}</span>
           <button class="confirm-btn" onclick="showAdminPage('registered')">See Workers</button>
+          <button class="btn-secondary" style="padding:7px 12px;font-size:0.78rem" onclick="toggleAdminJobStatus('${j.id}', '${nextStatus}')">${toggleLabel}</button>
+          <button class="btn-secondary" style="padding:7px 12px;font-size:0.78rem;color:var(--danger);border-color:rgba(255,77,77,0.3)" onclick="deleteAdminJob('${j.id}')">Delete</button>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   } catch (err) {
     console.error(err);
+  }
+}
+
+async function toggleAdminJobStatus(jobId, newStatus) {
+  try {
+    await window.api.updateJob(jobId, { status: newStatus });
+    showToast(`✓ Job ${jobId} updated to ${newStatus}`);
+    loadAdminMyJobs();
+    loadAdminDashboard();
+  } catch (err) {
+    showToast(`⚠️ ${err.message || 'Could not update job status'}`);
+  }
+}
+
+async function deleteAdminJob(jobId) {
+  try {
+    await window.api.deleteJob(jobId);
+    showToast(`✓ Job ${jobId} removed`);
+    loadAdminMyJobs();
+    loadAdminDashboard();
+  } catch (err) {
+    showToast(`⚠️ ${err.message || 'Could not delete job'}`);
   }
 }
 
@@ -951,10 +998,11 @@ function renderWorkersTable(workers) {
 
 async function confirmWorkerAction(workerId) {
   try {
-    // Default job confirmation
-    await window.api.confirmWorker('JOB-482910', workerId);
+    await window.api.confirmWorkerDirect(workerId);
     showToast("✓ Worker confirmed for site assignment!");
     loadAdminRegisteredWorkers();
+    loadAdminDashboard();
+    loadAdminLiveList();
   } catch (err) {
     showToast(`⚠️ ${err.message || 'Error confirming worker'}`);
   }
@@ -999,8 +1047,17 @@ async function loadAdminLiveList() {
   }
 }
 
-function broadcastSmsToWorkers() {
-  showToast("📱 Automated SMS dispatched to all confirmed workers!");
+async function broadcastSmsToWorkers() {
+  try {
+    const company = currentAdminSession?.company || 'Contractor';
+    const res = await window.api.broadcastWorkers(
+      `Shift Alert from ${company}`,
+      'Confirmed shift starts soon. Please arrive on site 15 minutes early with safety gear.'
+    );
+    showToast(`📱 ${res.message || 'Broadcast sent to confirmed workers!'}`);
+  } catch (err) {
+    showToast(`⚠️ ${err.message || 'Could not send broadcast'}`);
+  }
 }
 
 function printDispatchRoster() {
@@ -1019,14 +1076,33 @@ function loadAdminSettings() {
     const fn = document.getElementById('settingsFullName');
     const mob = document.getElementById('settingsMobile');
     const comp = document.getElementById('settingsCompany');
+    const gst = document.getElementById('settingsGst');
     if (fn) fn.value = currentAdminSession.name || 'Suresh Kumar';
     if (mob) mob.value = currentAdminSession.mobile ? `+91 ${currentAdminSession.mobile}` : '+91 98765 43210';
     if (comp) comp.value = currentAdminSession.company || 'SK Constructions Pvt Ltd';
+    if (gst) gst.value = currentAdminSession.gst || '';
   }
 }
 
-function saveAdminSettings() {
-  showToast("✅ Settings updated successfully!");
+async function saveAdminSettings() {
+  const name = document.getElementById('settingsFullName')?.value.trim();
+  const mobile = (currentAdminSession?.mobile || document.getElementById('settingsMobile')?.value || '').replace('+91', '').replace(/\s+/g, '').trim();
+  const company = document.getElementById('settingsCompany')?.value.trim();
+  const gst = document.getElementById('settingsGst')?.value.trim();
+
+  if (!mobile || !name) {
+    showToast("⚠️ Name and mobile number are required");
+    return;
+  }
+
+  try {
+    const res = await window.api.updateAdminProfile({ mobile, name, company, gst });
+    currentAdminSession = res.admin;
+    localStorage.setItem('dailywork_admin_user', JSON.stringify(currentAdminSession));
+    showToast("✅ Contractor profile saved to database!");
+  } catch (err) {
+    showToast(`⚠️ ${err.message || 'Failed to save settings'}`);
+  }
 }
 
 // Countdown Timer in Admin
@@ -1051,10 +1127,10 @@ function startAdminCountdown() {
 function setupLiveSyncListeners() {
   window.api.on('worker_registered', (notif) => {
     showLiveAlert(notif);
-    // Refresh admin tables if currently in admin mode
     if (currentRole === 'admin') {
       loadAdminDashboard();
       loadAdminRegisteredWorkers();
+      loadAdminLiveList();
     }
   });
 
@@ -1062,11 +1138,19 @@ function setupLiveSyncListeners() {
     showLiveAlert(notif);
     if (currentRole === 'admin') {
       loadAdminDashboard();
+      loadAdminMyJobs();
       loadAdminRegisteredWorkers();
     }
   });
 
   window.api.on('job_posted', (notif) => {
+    showLiveAlert(notif);
+    if (currentRole === 'worker') {
+      loadAvailableJobsForWorker();
+    }
+  });
+
+  window.api.on('worker_confirmed', (notif) => {
     showLiveAlert(notif);
     if (currentRole === 'worker') {
       loadAvailableJobsForWorker();

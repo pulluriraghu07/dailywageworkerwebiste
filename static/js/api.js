@@ -78,6 +78,24 @@ class ApiClient {
     });
   }
 
+  updateAdminProfile(data) {
+    return this.request('/api/admin/profile', {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+  }
+
+  broadcastWorkers(title, message) {
+    return this.request('/api/admin/broadcast', {
+      method: 'POST',
+      body: JSON.stringify({ title, message })
+    });
+  }
+
+  getHealth() {
+    return this.request('/api/health');
+  }
+
   // --- WORKERS ---
   getWorkers(query = '', trade = '', status = '') {
     const params = new URLSearchParams();
@@ -98,6 +116,16 @@ class ApiClient {
     });
   }
 
+  confirmWorkerDirect(workerId) {
+    return this.request(`/api/workers/${workerId}/confirm`, {
+      method: 'POST'
+    });
+  }
+
+  getWorkerApplications(workerId) {
+    return this.request(`/api/workers/${workerId}/applications`);
+  }
+
   // --- JOBS ---
   getJobs(status = '') {
     const params = new URLSearchParams();
@@ -113,6 +141,19 @@ class ApiClient {
     return this.request('/api/jobs', {
       method: 'POST',
       body: JSON.stringify(jobData)
+    });
+  }
+
+  updateJob(jobId, data) {
+    return this.request(`/api/jobs/${jobId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+  }
+
+  deleteJob(jobId) {
+    return this.request(`/api/jobs/${jobId}`, {
+      method: 'DELETE'
     });
   }
 
@@ -153,14 +194,15 @@ class ApiClient {
 
   startLiveSync(role = 'admin') {
     if (this.pollTimer) clearInterval(this.pollTimer);
+    this.lastNotifId = 0;
 
-    // Initial check
+    // Initial baseline load
     this.pollNotifications(role);
 
-    // Poll every 3.5 seconds for real-time responsiveness
+    // Poll every 3 seconds for real-time cross-device updates
     this.pollTimer = setInterval(() => {
       this.pollNotifications(role);
-    }, 3500);
+    }, 3000);
   }
 
   stopLiveSync() {
@@ -174,20 +216,16 @@ class ApiClient {
     try {
       const notifs = await this.getNotifications(this.lastNotifId, role);
       if (Array.isArray(notifs) && notifs.length > 0) {
-        // Find highest ID
         const maxId = Math.max(...notifs.map(n => n.id));
         if (this.lastNotifId > 0) {
-          // Play sound chime for incoming events after initial load
           if (window.speechEngine) {
             window.speechEngine.playNotificationSound();
           }
 
-          // Trigger notifications and toasts
           notifs.forEach(notif => {
             if (typeof showLiveAlert === 'function') {
               showLiveAlert(notif);
             }
-            // Fire listeners
             if (this.listeners[notif.notif_type]) {
               this.listeners[notif.notif_type].forEach(cb => cb(notif));
             }

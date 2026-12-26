@@ -8,6 +8,8 @@
 .env.*.local
 *token*.txt
 *password*.txt
+*api key*.txt
+*api_key*.txt
 *.secret
 
 # 2. Python bytecode and cache
