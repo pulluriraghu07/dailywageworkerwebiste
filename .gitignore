@@ -41,6 +41,7 @@ venv.bak/
 Thumbs.db
 desktop.ini
 
-# 6. Logs & temporary files
+# 6. Logs, archives & temporary files
 *.log
+*.zip
 scratch/

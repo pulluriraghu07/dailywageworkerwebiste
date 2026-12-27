@@ -1,85 +1,111 @@
-# DailyWork – Unified Labor & Contractor Platform
+# DailyWork (LabourLink) – Unified Labor & Contractor Platform
 
-A production-ready full-stack web application connecting daily wage workers with local contractors & employers with end-to-end accessibility, real-time live synchronization, mobile OTP verification, 8 Indian languages, Text-to-Speech (TTS), and Speech-to-Text (STT) mic dictation.
+A production-ready full-stack web application connecting daily wage workers with local contractors & employers, featuring real-time cloud **PostgreSQL** persistence, **Brevo OTP** delivery, real-time cross-device synchronization, **8 Indian languages**, Text-to-Speech (**TTS**), and Speech-to-Text (**STT**) voice dictation.
 
 ---
 
 ## 🌟 Key Features
 
 1. **Gateway Role Selector ("Who are you?")**:
-   - Welcome landing screen asking whether the user is a **Worker** or an **Employer / Admin**.
-   - Universal language selector (8 languages) active immediately from the gateway.
-   - Quick **"Switch Role"** and **"Log Out"** buttons available in the top navbar at all times.
+   - Landing role switcher between **Worker Portal** and **Employer / Admin Portal**.
+   - Universal 8-language selector active immediately from the gateway.
+   - Quick **"Switch Role"** and **"Log Out"** navigation buttons.
 
-2. **Mobile Phone OTP Verification**:
-   - Both Workers and Admins sign in or register with their 10-digit mobile number.
-   - Secure 6-digit OTP generation with 10-minute expiry stored in SQLite.
-   - **Interactive Incoming SMS Drawer**: Renders a realistic simulated mobile SMS toast with 1-click **"⚡ Auto-Fill Code"** for immediate local and manual testing without third-party SMS gateway delays.
-   - 60-second countdown timer with resend capability.
+2. **Real-Time Mobile OTP Verification (Brevo + Simulator Fallback)**:
+   - Supports **Brevo (`BREVO_API_KEY`)** Transactional SMS & Email OTP, plus Fast2SMS, 2Factor.in, and Twilio.
+   - Normalizes phone formats (`+91`, spaces, leading `0`) to prevent duplicate accounts.
+   - Built-in interactive OTP banner fallback with 1-click **"⚡ Auto-Fill Demo OTP"** for instant offline/demo verification.
 
-3. **Multilingual Support Across 8 Languages**:
-   - 🇬🇧 English (`en`)
-   - 🇮🇳 Hindi (`hi` - हिंदी)
-   - 🇮🇳 Telugu (`te` - తెలుగు)
-   - 🇮🇳 Tamil (`ta` - தமிழ்)
-   - 🇮🇳 Kannada (`kn` - ಕನ್ನಡ)
-   - 🇮🇳 Urdu (`ur` - اردو)
-   - 🇮🇳 Bengali (`bn` - বাংলা)
-   - 🇮🇳 Marathi (`mr` - मराठी)
-   - All section headers, step labels, input placeholders, trade categories, skill badges, dialogs, review grids, and system notifications dynamically adapt when language is changed.
+3. **Cloud Database Persistence & Deduplication (`PostgreSQL` + `SQLite`)**:
+   - Automatically connects to **PostgreSQL** (Neon / Supabase / Render PostgreSQL) via pure-Python `pg8000` when `DATABASE_URL` is configured, and falls back to local SQLite (`dailywork.db`) offline.
+   - Starts clean by default with zero dummy records (`SEED_DEMO_DATA=true` enables sample demo data if needed).
+   - Enforces deduplication for workers, admins, OTPs, active job postings, and job applications.
 
-4. **Speech Accessibility Engine**:
-   - **Text-To-Speech (🔊 Speaker Button)**: Located next to form labels, text bars, buttons, and review sections. Pronounces text clearly using native Web Speech Synthesis mapped to regional accents (`hi-IN`, `te-IN`, `ta-IN`, etc.). Includes a top audio speaking banner with a quick "■ Stop Audio" control.
-   - **Speech-To-Text (🎤 Mic Button)**: Embedded inside or beside every text input. Workers who cannot type can tap the mic and speak their name, address, wage, or work experience directly.
-   - **WebAudio Chime**: Dual-tone synthesized chime alerts users when new notifications arrive or actions complete without external audio files.
+4. **Multilingual Support Across 8 Languages**:
+   - English (`en`), Hindi (`hi`), Telugu (`te`), Tamil (`ta`), Kannada (`kn`), Urdu (`ur`), Bengali (`bn`), and Marathi (`mr`).
+   - All labels, trade categories, placeholders, review grids, and dialogs adapt dynamically.
 
-5. **Worker Portal & Job Discovery**:
-   - **5-Step Accessible Wizard**: Personal Info, Skills & Work Type, Experience & Education, Availability & Travel, and Final Review with terms consent.
-   - **"Available Jobs Near You"**: Workers can browse live jobs posted by admins within their 10–15 km radius with daily wage badges, timing, and 1-click **"Apply for This Job"**.
+5. **Speech Accessibility Engine**:
+   - **Text-To-Speech (`🔊`)**: Speaks form labels and prompts in regional Indian accents (`hi-IN`, `te-IN`, `ta-IN`, etc.).
+   - **Speech-To-Text (`🎤`)**: Voice dictation inside text fields for workers who prefer speaking over typing.
+   - **WebAudio Chime**: Alerts admins/workers cleanly when live updates arrive.
 
-6. **Admin Contractor Portal**:
-   - **Dashboard**: Active Job Posts, Workers Registered counter, Active Regions, and a live shift start countdown timer.
-   - **Post Job Request (3-Step Wizard)**: Work trade, worker count stepper, skill tier, date, time, duration, wage offer, site address, landmark, and an interactive **Animated Radar Map Visualizer** (5 km, 10 km, 15 km).
-   - **Registered Workers Roster**: Search by name or phone with voice dictation, filter by trade and status (Pending / Confirmed), and 1-click **"Confirm Worker"**.
-   - **Live Work List (1 hour before work)**: Real-time on-site arrival status, "📱 SMS All Workers" dispatch simulator, and "📥 Print / Save Dispatch PDF" for site supervisors.
+6. **Worker (User) Portal & Job Discovery**:
+   - **5-Step Accessible Registration Wizard**: Personal Info, Skills & Wages, Experience & Languages, Availability & Tools, and Review & Consent.
+   - **Available Jobs Feed**: Browse live jobs with wage/radius details, 1-click **"Apply"**, and persistent `✓ Applied` tracking.
 
-7. **Real-time Live Sync & Notifications**:
-   - When a worker registers or applies for a job, the Admin Dashboard receives an immediate **audible sound chime**, updates the counter badges, and displays a floating alert toast.
-   - When an admin posts a new job, workers instantly see it in their "Available Jobs" feed.
+7. **Admin / Contractor Portal**:
+   - **Dashboard**: Real-time counts (Active Jobs, Registered Workers, Active Regions), shift countdown, and recent job posts.
+   - **3-Step Post Job Wizard**: Trade category, worker count stepper, wage/schedule, site details, and interactive radius radar map (`5 km`, `10 km`, `15 km`).
+   - **My Job Posts**: Toggle job status (`open` ↔ `live`), inspect applicants, or delete jobs.
+   - **Registered Workers & Live Work List**: Voice/text search, trade & status filters, direct worker confirmation, real-time shift broadcast (`POST /api/admin/broadcast`), print/PDF dispatch, and persistent contractor profile settings.
 
 ---
 
-## 🚀 Quick Start Instructions
+## 📁 Project Structure
+
+```text
+├── app.py                   # Flask server & all Admin/Worker REST endpoints
+├── database.py              # PostgreSQL (pg8000) & SQLite adapter + deduplication
+├── sms_service.py           # Multi-provider OTP dispatcher (Brevo, Fast2SMS, 2Factor, Twilio)
+├── requirements.txt         # Python dependencies (Flask, flask-cors, gunicorn, pg8000)
+├── test_app.py              # Automated backend & anti-duplication test suite
+├── run.bat                  # Windows 1-click local startup script
+├── .env.example             # Sample environment variables template
+├── .gitignore               # Protects secrets (.env, tokens, keys, local .db, .zip)
+├── templates/
+│   └── index.html           # Main responsive Gateway, Worker & Admin UI
+└── static/
+    ├── css/style.css        # Styling and responsive layout
+    └── js/
+        ├── api.js           # REST API client + 3-second real-time sync polling
+        ├── app.js           # UI controllers for Gateway, Worker & Admin portals
+        ├── speech.js        # TTS/STT accessibility & WebAudio notifications
+        └── translations.js  # Complete 8-language dictionary
+```
+
+---
+
+## 🚀 Quick Start (Local Development)
 
 ### 1. Install Dependencies
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 2. Start the Server
+### 2. Configure Environment (Optional for local testing)
+Copy `.env.example` to `.env` and fill in `BREVO_API_KEY` and/or `DATABASE_URL` (leave `DATABASE_URL` blank to use local SQLite):
+```env
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+BREVO_API_KEY=xkeysib-your-key-here
+BREVO_SMS_SENDER=DailyWork
+```
+
+### 3. Run the Application
 ```powershell
 python app.py
 ```
-Or double-click `run.bat` on Windows.
+Or double-click `run.bat` on Windows, then visit `http://127.0.0.1:5000`.
 
-### 3. Open in Browser
-Visit:
-```
-http://127.0.0.1:5000
+### 4. Run Automated Tests
+```powershell
+python test_app.py
 ```
 
 ---
 
-## 🔑 Default Test Credentials
+## ☁️ Cloud Deployment (Render + Neon PostgreSQL)
 
-### Admin Login
-- **Mobile**: `9876543210`
-- **Password**: `admin123`
-*(Or log in using mobile OTP with 1-click auto-fill)*
-
-### Worker Demo Account
-- **Mobile**: `9876511111` (Raju Sharma - Masonry)
-*(Or enter any 10-digit mobile number and verify via OTP to register a new worker profile)*
+1. Push the repository to GitHub (excluding `.env` and secret files).
+2. Create a free PostgreSQL database on **[Neon (`neon.tech`)](https://neon.tech)** and copy the `postgresql://...` connection string.
+3. On **[Render (`render.com`)](https://render.com)** create a **Web Service** connected to GitHub:
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `python app.py` (or `gunicorn app:app`)
+4. Add Environment Variables on Render:
+   - `DATABASE_URL` = *(your Neon `postgresql://...` URL)*
+   - `BREVO_API_KEY` = *(your Brevo `xkeysib-...` API key)*
+   - `BREVO_SMS_SENDER` = `DailyWork`
+5. Verify database health at `/api/health`: expects `"status": "ok"`, `"engine": "PostgreSQL"`, and `"persistent": true`.
 
 ---
 
@@ -87,15 +113,19 @@ http://127.0.0.1:5000
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/api/auth/send-otp` | Generates 6-digit OTP and returns SMS payload |
-| `POST` | `/api/auth/verify-otp` | Verifies OTP against SQLite database |
-| `POST` | `/api/auth/admin/login` | Authenticates admin by password or OTP |
-| `POST` | `/api/auth/admin/register` | Registers new admin with company details |
-| `GET` | `/api/workers` | Lists registered workers (query, trade, status) |
-| `POST` | `/api/workers` | Registers a new worker & notifies admin |
-| `GET` | `/api/jobs` | Lists active job requests with worker counts |
-| `POST` | `/api/jobs` | Posts a new job request & notifies nearby workers |
-| `POST` | `/api/jobs/<job_id>/apply` | Worker applies for an open job |
-| `POST` | `/api/jobs/<job_id>/workers/<worker_id>/confirm` | Admin confirms worker for site |
-| `GET` | `/api/notifications` | Polling endpoint for real-time live sync |
-| `GET` | `/api/stats` | Aggregated dashboard metrics |
+| `GET` | `/api/health` | Database connectivity & live metric diagnostics |
+| `POST` | `/api/auth/send-otp` | Generates 6-digit OTP & dispatches via Brevo/SMS |
+| `POST` | `/api/auth/verify-otp` | Verifies OTP & checks existing Worker/Admin account |
+| `POST` | `/api/auth/admin/register` | Registers new Admin / Contractor account |
+| `POST` | `/api/auth/admin/login` | Authenticates Admin by password or OTP |
+| `PUT` | `/api/admin/profile` | Updates contractor profile in database |
+| `POST` | `/api/admin/broadcast` | Sends live notification alert to confirmed workers |
+| `GET` / `POST` | `/api/workers` | Lists filtered workers / registers new worker |
+| `GET` / `PUT` | `/api/workers/<id>` | Reads or updates worker details |
+| `POST` | `/api/workers/<id>/confirm` | Confirms worker directly & notifies worker |
+| `GET` | `/api/workers/<id>/applications` | Lists jobs a worker has applied for |
+| `GET` / `POST` | `/api/jobs` | Lists jobs / creates new job with duplicate guard |
+| `GET` / `PUT` / `DELETE` | `/api/jobs/<id>` | Gets job + workers, updates status, or deletes job |
+| `POST` | `/api/jobs/<id>/apply` | Submits worker application (idempotent) |
+| `GET` | `/api/notifications` | Polling feed for real-time cross-portal alerts |
+| `GET` | `/api/stats` | Real-time Worker, Job, Region & Assignment metrics |
