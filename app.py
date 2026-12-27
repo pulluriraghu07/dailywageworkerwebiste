@@ -68,7 +68,7 @@ def health_check():
 @app.route('/api/auth/send-otp', methods=['POST'])
 def send_otp():
     data = request.get_json() or {}
-    mobile = str(data.get('mobile', '')).strip().replace(' ', '').replace('+91', '')
+    mobile = database.normalize_mobile(data.get('mobile', ''))
     if not mobile or len(mobile) < 10:
         return jsonify({'error': 'Please enter a valid 10-digit mobile number'}), 400
 
@@ -95,7 +95,7 @@ def send_otp():
 @app.route('/api/auth/verify-otp', methods=['POST'])
 def verify_otp_endpoint():
     data = request.get_json() or {}
-    mobile = str(data.get('mobile', '')).strip().replace(' ', '').replace('+91', '')
+    mobile = database.normalize_mobile(data.get('mobile', ''))
     otp = str(data.get('otp', '')).strip()
 
     if not database.verify_otp(mobile, otp):
@@ -118,14 +118,14 @@ def verify_otp_endpoint():
 def admin_register():
     data = request.get_json() or {}
     name = data.get('name', '').strip()
-    mobile = str(data.get('mobile', '')).strip().replace(' ', '').replace('+91', '')
+    mobile = database.normalize_mobile(data.get('mobile', ''))
     password = data.get('password', '').strip()
     company = data.get('company', '').strip()
     gst = data.get('gst', '').strip()
     region = data.get('region', '').strip()
 
-    if not name or not mobile or not password:
-        return jsonify({'error': 'Name, mobile number, and password are required'}), 400
+    if not name or not mobile or len(mobile) < 10 or not password:
+        return jsonify({'error': 'Name, valid 10-digit mobile number, and password are required'}), 400
 
     admin = database.create_admin(name, mobile, password, company, gst, region)
     return jsonify({
@@ -137,7 +137,7 @@ def admin_register():
 @app.route('/api/auth/admin/login', methods=['POST'])
 def admin_login():
     data = request.get_json() or {}
-    mobile = str(data.get('mobile', '')).strip().replace(' ', '').replace('+91', '')
+    mobile = database.normalize_mobile(data.get('mobile', ''))
     password = data.get('password', '').strip()
     otp = data.get('otp', '').strip()
 
@@ -163,8 +163,8 @@ def admin_login():
 @app.route('/api/admin/profile', methods=['PUT'])
 def update_admin_profile_endpoint():
     data = request.get_json() or {}
-    mobile = str(data.get('mobile', '')).strip().replace(' ', '').replace('+91', '')
-    if not mobile:
+    mobile = database.normalize_mobile(data.get('mobile', ''))
+    if not mobile or len(mobile) < 10:
         return jsonify({'error': 'Admin mobile number is required'}), 400
 
     updated = database.update_admin_profile(mobile, data)
@@ -271,11 +271,13 @@ def post_job():
         return jsonify({'error': 'Work type and site address are required'}), 400
 
     new_job = database.create_job(data)
+    is_duplicate = bool(new_job.pop('duplicate', False))
     return jsonify({
         'success': True,
-        'message': 'Job posted successfully!',
+        'duplicate': is_duplicate,
+        'message': 'Job already exists (duplicate prevented).' if is_duplicate else 'Job posted successfully!',
         'job': new_job
-    }), 201
+    }), 200 if is_duplicate else 201
 
 
 @app.route('/api/jobs/<job_id>', methods=['PUT', 'PATCH'])

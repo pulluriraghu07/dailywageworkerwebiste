@@ -740,6 +740,11 @@ async function loadAdminDashboard() {
     const container = document.getElementById('dashboardJobsContainer');
     if (!container) return;
 
+    if (!jobs.length) {
+      container.innerHTML = `<div style="text-align:center;padding:36px;color:var(--muted);background:var(--surface);border-radius:14px">No jobs posted yet. Click <strong>"+ Post New Job"</strong> to publish a real job.</div>`;
+      return;
+    }
+
     container.innerHTML = jobs.slice(0, 3).map(j => `
       <div class="job-card">
         <div style="display:flex;align-items:center;gap:14px">
@@ -831,13 +836,18 @@ function buildAdminJobReview() {
   ).join('');
 }
 
+let isSubmittingJob = false;
+
 async function submitAdminJob() {
+  if (isSubmittingJob) return;
+
   if (!document.getElementById('adminJobConsent').checked) {
     showToast("⚠️ Please accept the contractor terms of engagement");
     return;
   }
 
   const jobPayload = {
+    admin_id: currentAdminSession?.id || 'ADM-001',
     work_type: document.querySelector('#adminJobTypeChips .type-chip.selected')?.dataset.t || 'Construction & Building',
     worker_count: currentWorkerCount,
     skill_level: document.querySelector('#adminSkillLevel .radio-chip.active')?.textContent.trim() || 'Any',
@@ -854,13 +864,20 @@ async function submitAdminJob() {
     radius: document.querySelector('#adminRadiusChips .radio-chip.active')?.textContent.trim() || '10 km'
   };
 
+  isSubmittingJob = true;
   try {
     const res = await window.api.postJob(jobPayload);
     document.getElementById('postedJobIdDisplay').textContent = res.job.id;
     document.getElementById('adminSuccessModal').classList.add('show');
-    showToast(`✓ Job request posted: ${res.job.id}`);
+    if (res.duplicate) {
+      showToast(`ℹ️ Existing job kept (${res.job.id}) — duplicate prevented`);
+    } else {
+      showToast(`✓ Job request posted: ${res.job.id}`);
+    }
   } catch (err) {
     showToast(`⚠️ ${err.message || 'Error posting job'}`);
+  } finally {
+    isSubmittingJob = false;
   }
 }
 

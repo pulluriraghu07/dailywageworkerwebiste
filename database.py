@@ -13,8 +13,24 @@ except ImportError:
     pg_dbapi = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, 'dailywork.db')
+DEFAULT_DB_PATH = os.path.join(BASE_DIR, 'dailywork.db')
 ENV_PATH = os.path.join(BASE_DIR, '.env')
+
+
+def get_sqlite_path() -> str:
+    return os.environ.get('SQLITE_DB_PATH', DEFAULT_DB_PATH)
+
+
+def normalize_mobile(mobile) -> str:
+    """Normalizes Indian mobile numbers to canonical 10 digits to prevent duplicate accounts."""
+    digits = ''.join(ch for ch in str(mobile or '') if ch.isdigit())
+    if len(digits) == 12 and digits.startswith('91'):
+        digits = digits[2:]
+    elif len(digits) == 11 and digits.startswith('0'):
+        digits = digits[1:]
+    elif len(digits) > 10:
+        digits = digits[-10:]
+    return digits
 
 
 def _load_env():
@@ -160,7 +176,7 @@ def get_db() -> DBConnection:
         raw_conn = _connect_postgres(db_url)
         return DBConnection(raw_conn, use_pg=True)
 
-    raw_conn = sqlite3.connect(DB_PATH, timeout=15)
+    raw_conn = sqlite3.connect(get_sqlite_path(), timeout=15)
     raw_conn.row_factory = sqlite3.Row
     return DBConnection(raw_conn, use_pg=False)
 
@@ -333,10 +349,12 @@ def init_db():
 
         conn.commit()
 
-        # Seed initial data if admins table is empty
-        cursor.execute('SELECT COUNT(*) AS count FROM admins')
-        if cursor.fetchone()['count'] == 0:
-            seed_data(conn)
+        # Only seed sample/demo data when explicitly requested via SEED_DEMO_DATA=true.
+        # By default, the database starts clean and stores only data entered via the website.
+        if os.environ.get('SEED_DEMO_DATA', '').strip().lower() in ('1', 'true', 'yes'):
+            cursor.execute('SELECT COUNT(*) AS count FROM admins')
+            if cursor.fetchone()['count'] == 0:
+                seed_data(conn)
     finally:
         conn.close()
 
@@ -483,8 +501,12 @@ def create_worker(data: dict):
     conn = get_db()
     try:
         cursor = conn.cursor()
-        mobile = str(data.get('mobile', '')).strip().replace(' ', '').replace('+91', '')
-        worker_id = data.get('id') or f"DW-{random.randint(100000, 999999)}"
+        mobile = normalize_mobile(data.get('mobile', ''))
+        cursor.execute('SELECT id FROM workers WHERE mobile = ?', (mobile,))
+        existing = cursor.fetchone()
+        is_new_worker = existing is None
+
+        worker_id = (existing['id'] if existing else None) or data.get('id') or f"DW-{random.randint(100000, 999999)}"
         skills_json = json.dumps(data.get('skills', [])) if isinstance(data.get('skills'), list) else (data.get('skills') or '[]')
         languages_json = json.dumps(data.get('languages', [])) if isinstance(data.get('languages'), list) else (data.get('languages') or '[]')
         days_json = json.dumps(data.get('available_days', [])) if isinstance(data.get('available_days'), list) else (data.get('available_days') or '[]')
@@ -523,7 +545,7 @@ def create_worker(data: dict):
             tools=excluded.tools,
             emergency_contact=excluded.emergency_contact
         ''', (
-            worker_id, data.get('name'), mobile, data.get('age'), data.get('gender'),
+            worker_id, str(data.get('name', '')).strip(), mobile, data.get('age'), data.get('gender'),
             data.get('address'), data.get('pincode'), data.get('aadhar'), data.get('primary_category'),
             skills_json, data.get('work_mode', 'Daily Contract'), data.get('wage', '₹500'),
             data.get('experience', '1–2 years'), data.get('last_employer', ''), data.get('prev_location', ''),
@@ -537,29 +559,17 @@ def create_worker(data: dict):
         cursor.execute('SELECT * FROM workers WHERE mobile = ?', (mobile,))
         saved = _hydrate_worker(cursor.fetchone())
 
-        # Create real-time notification for admin
-        cursor.execute('''
-        INSERT INTO notifications (recipient_type, recipient_id, title, message, notif_type)
-        VALUES (?, ?, ?, ?, ?)
-        ''', (
-            'admin', 'all',
-            f"New Worker Registered: {saved['name']}",
-            f"{saved['name']} ({saved['primary_category']}) registered from {saved['address'] or 'Local Area'}. Daily rate: {saved['wage']}.",
-            'worker_registered'
-        ))
-
-        # Auto-match to open jobs with same primary category or Construction general skills
-        cursor.execute("SELECT * FROM jobs WHERE status IN ('open', 'filling', 'live')")
-        open_jobs = cursor.fetchall()
-        primary_cat = saved.get('primary_category') or ''
-        for job in open_jobs:
-            if job['work_type'] == primary_cat or 'Construction' in primary_cat:
-                dist = round(random.uniform(2.5, 12.0), 1)
-                cursor.execute('''
-                INSERT INTO applications (job_id, worker_id, distance_km, status)
-                VALUES (?, ?, ?, ?)
-                ON CONFLICT (job_id, worker_id) DO NOTHING
-                ''', (job['id'], saved['id'], dist, 'Confirmed'))
+        # Notify admin only when a new worker registers (avoid duplicate alerts on profile updates)
+        if is_new_worker:
+            cursor.execute('''
+            INSERT INTO notifications (recipient_type, recipient_id, title, message, notif_type)
+            VALUES (?, ?, ?, ?, ?)
+            ''', (
+                'admin', 'all',
+                f"New Worker Registered: {saved['name']}",
+                f"{saved['name']} ({saved['primary_category']}) registered from {saved['address'] or 'Local Area'}. Daily rate: {saved['wage']}.",
+                'worker_registered'
+            ))
 
         conn.commit()
         return saved
@@ -597,7 +607,8 @@ def get_worker_by_mobile(mobile: str):
     conn = get_db()
     try:
         cursor = conn.cursor()
-        cursor.execute('SELECT * FROM workers WHERE mobile = ?', (mobile,))
+        clean_mobile = normalize_mobile(mobile)
+        cursor.execute('SELECT * FROM workers WHERE mobile = ?', (clean_mobile,))
         row = cursor.fetchone()
         return _hydrate_worker(row) if row else None
     finally:
@@ -712,7 +723,6 @@ def create_job(data: dict):
     conn = get_db()
     try:
         cursor = conn.cursor()
-        job_id = f"JOB-{random.randint(100000, 999999)}"
         icons = {
             'Construction & Building': '🏗',
             'Plumbing': '🔧',
@@ -726,9 +736,28 @@ def create_job(data: dict):
             'Welding & Fabrication': '🪚',
             'Masonry & Tiling': '🧱'
         }
-        work_type = data.get('work_type', 'General Labor')
+        work_type = str(data.get('work_type', 'General Labor')).strip()
+        site_address = str(data.get('site_address', '')).strip()
+        work_date = str(data.get('work_date') or datetime.now().strftime('%Y-%m-%d')).strip()
+        start_time = str(data.get('start_time', '8:00 AM')).strip()
         icon = icons.get(work_type, '📋')
 
+        # Prevent duplicate active jobs when submitted twice or double-clicked
+        cursor.execute('''
+        SELECT * FROM jobs
+        WHERE LOWER(TRIM(work_type)) = LOWER(?)
+          AND LOWER(TRIM(site_address)) = LOWER(?)
+          AND work_date = ?
+          AND start_time = ?
+          AND status != 'closed'
+        LIMIT 1
+        ''', (work_type, site_address, work_date, start_time))
+        existing_job = cursor.fetchone()
+        if existing_job:
+            existing_job['duplicate'] = True
+            return existing_job
+
+        job_id = f"JOB-{random.randint(100000, 999999)}"
         cursor.execute('''
         INSERT INTO jobs (
             id, admin_id, work_type, icon, worker_count, skill_level,
@@ -739,11 +768,10 @@ def create_job(data: dict):
         ''', (
             job_id, data.get('admin_id', 'ADM-001'), work_type, icon,
             int(data.get('worker_count', 3)), data.get('skill_level', 'Any'),
-            data.get('work_date') or datetime.now().strftime('%Y-%m-%d'),
-            data.get('start_time', '8:00 AM'),
+            work_date, start_time,
             data.get('duration', 'Full day (8 hrs)'), str(data.get('daily_wage', '500')),
             data.get('job_desc', ''), data.get('special_req', ''),
-            data.get('site_address', ''), data.get('pincode', ''),
+            site_address, data.get('pincode', ''),
             data.get('landmark', ''), data.get('district', 'Hyderabad'),
             data.get('radius', '10 km'), data.get('status', 'open')
         ))
@@ -754,13 +782,15 @@ def create_job(data: dict):
         ''', (
             'worker', 'all',
             f"New Work Available: {work_type}",
-            f"Urgent requirement for {data.get('worker_count', 3)} workers in {data.get('district', 'your area')} starting {data.get('work_date')}. ₹{data.get('daily_wage', '500')}/day.",
+            f"Urgent requirement for {data.get('worker_count', 3)} workers in {data.get('district', 'your area')} starting {work_date}. ₹{data.get('daily_wage', '500')}/day.",
             'job_posted'
         ))
 
         conn.commit()
         cursor.execute('SELECT * FROM jobs WHERE id = ?', (job_id,))
-        return cursor.fetchone()
+        saved_job = cursor.fetchone()
+        saved_job['duplicate'] = False
+        return saved_job
     finally:
         conn.close()
 
@@ -828,6 +858,18 @@ def apply_for_job(job_id: str, worker_id: str, distance_km: float = None):
     conn = get_db()
     try:
         cursor = conn.cursor()
+        cursor.execute('SELECT * FROM applications WHERE job_id = ? AND worker_id = ?', (job_id, worker_id))
+        existing_app = cursor.fetchone()
+        if existing_app:
+            return {
+                'success': True,
+                'already_applied': True,
+                'job_id': job_id,
+                'worker_id': worker_id,
+                'distance_km': existing_app.get('distance_km'),
+                'status': existing_app.get('status', 'Confirmed')
+            }
+
         if distance_km is None:
             distance_km = round(random.uniform(2.0, 11.5), 1)
 
@@ -854,7 +896,14 @@ def apply_for_job(job_id: str, worker_id: str, distance_km: float = None):
             ))
 
         conn.commit()
-        return {'success': True, 'job_id': job_id, 'worker_id': worker_id, 'distance_km': distance_km, 'status': 'Confirmed'}
+        return {
+            'success': True,
+            'already_applied': False,
+            'job_id': job_id,
+            'worker_id': worker_id,
+            'distance_km': distance_km,
+            'status': 'Confirmed'
+        }
     finally:
         conn.close()
 
@@ -888,12 +937,13 @@ def save_otp(mobile: str, otp: str):
     conn = get_db()
     try:
         cursor = conn.cursor()
+        clean_mobile = normalize_mobile(mobile)
         expires_at = (datetime.now() + timedelta(minutes=10)).strftime('%Y-%m-%d %H:%M:%S')
         cursor.execute('''
         INSERT INTO otps (mobile, otp, expires_at)
         VALUES (?, ?, ?)
         ON CONFLICT(mobile) DO UPDATE SET otp=excluded.otp, expires_at=excluded.expires_at
-        ''', (mobile, otp, expires_at))
+        ''', (clean_mobile, otp, expires_at))
         conn.commit()
     finally:
         conn.close()
@@ -905,8 +955,9 @@ def verify_otp(mobile: str, entered_otp: str) -> bool:
     conn = get_db()
     try:
         cursor = conn.cursor()
+        clean_mobile = normalize_mobile(mobile)
         now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        cursor.execute('SELECT otp FROM otps WHERE mobile = ? AND expires_at >= ?', (mobile, now_str))
+        cursor.execute('SELECT otp FROM otps WHERE mobile = ? AND expires_at >= ?', (clean_mobile, now_str))
         row = cursor.fetchone()
         return bool(row and row['otp'] == entered_otp)
     finally:
@@ -919,7 +970,8 @@ def get_admin_by_mobile(mobile: str):
     conn = get_db()
     try:
         cursor = conn.cursor()
-        cursor.execute('SELECT * FROM admins WHERE mobile = ?', (mobile,))
+        clean_mobile = normalize_mobile(mobile)
+        cursor.execute('SELECT * FROM admins WHERE mobile = ?', (clean_mobile,))
         return cursor.fetchone()
     finally:
         conn.close()
@@ -929,6 +981,7 @@ def create_admin(name: str, mobile: str, password: str, company: str, gst: str =
     conn = get_db()
     try:
         cursor = conn.cursor()
+        clean_mobile = normalize_mobile(mobile)
         admin_id = f"ADM-{random.randint(100, 999)}"
         cursor.execute('''
         INSERT INTO admins (id, name, mobile, password_hash, company, gst, region)
@@ -939,9 +992,9 @@ def create_admin(name: str, mobile: str, password: str, company: str, gst: str =
             company=excluded.company,
             gst=excluded.gst,
             region=excluded.region
-        ''', (admin_id, name, mobile, hash_password(password), company, gst, region))
+        ''', (admin_id, name.strip(), clean_mobile, hash_password(password), company.strip(), gst.strip(), region.strip()))
         conn.commit()
-        cursor.execute('SELECT * FROM admins WHERE mobile = ?', (mobile,))
+        cursor.execute('SELECT * FROM admins WHERE mobile = ?', (clean_mobile,))
         return cursor.fetchone()
     finally:
         conn.close()
@@ -951,7 +1004,7 @@ def update_admin_profile(mobile: str, data: dict):
     conn = get_db()
     try:
         cursor = conn.cursor()
-        clean_mobile = str(mobile).strip().replace(' ', '').replace('+91', '')
+        clean_mobile = normalize_mobile(mobile)
         cursor.execute('SELECT * FROM admins WHERE mobile = ?', (clean_mobile,))
         existing = cursor.fetchone()
         if not existing:
@@ -1021,8 +1074,8 @@ def get_dashboard_stats():
         active_jobs = cursor.fetchone()['count']
         cursor.execute('SELECT COUNT(*) AS count FROM workers')
         total_workers = cursor.fetchone()['count']
-        cursor.execute('SELECT COUNT(DISTINCT district) AS count FROM jobs')
-        active_regions = max(1, cursor.fetchone()['count'])
+        cursor.execute("SELECT COUNT(DISTINCT district) AS count FROM jobs WHERE status != 'closed'")
+        active_regions = cursor.fetchone()['count']
         cursor.execute("SELECT COUNT(*) AS count FROM applications WHERE status = 'Confirmed'")
         confirmed_assignments = cursor.fetchone()['count']
         return {
@@ -1036,7 +1089,29 @@ def get_dashboard_stats():
         conn.close()
 
 
+def clear_all_data(keep_admins: bool = False):
+    """Clears all records so the database only contains newly entered website data."""
+    conn = get_db()
+    try:
+        cursor = conn.cursor()
+        cursor.execute('DELETE FROM applications')
+        cursor.execute('DELETE FROM notifications')
+        cursor.execute('DELETE FROM jobs')
+        cursor.execute('DELETE FROM workers')
+        cursor.execute('DELETE FROM otps')
+        if not keep_admins:
+            cursor.execute('DELETE FROM admins')
+        conn.commit()
+    finally:
+        conn.close()
+
+
 if __name__ == '__main__':
+    import sys
     init_db()
+    if '--clear' in sys.argv:
+        keep_admins = '--keep-admins' in sys.argv
+        clear_all_data(keep_admins=keep_admins)
+        print(f"Cleared database records (keep_admins={keep_admins}).")
     info = get_db_info()
-    print(f"Database initialized successfully ({info['engine']}).")
+    print(f"Database ready ({info['engine']}).")
