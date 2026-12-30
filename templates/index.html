@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DailyWork – India's Local Labor Network | Worker & Admin Portals</title>
+  <title>Labour Link – Smart Employment System for Daily Wage Workers</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 <body>
 
   <!-- TOP AUDIO SPEAKING BANNER -->
-  <div class="audio-speaking-bar" id="audioSpeakingBar">
+  <div class="audio-speaking-bar" id="audioSpeakingBar" role="status" aria-live="polite">
     <div style="display:flex;align-items:center;gap:8px">
       <span>🔊</span>
       <span id="audioSpeakingStatus">Reading aloud in selected language...</span>
@@ -24,7 +24,7 @@
   <nav>
     <div class="nav-left">
       <div class="logo" onclick="showGateway()">
-        Daily<span>Work</span>
+        Labour<span>Link</span>
       </div>
       <div class="nav-badge-portal" id="navBadgePortal">GATEWAY</div>
     </div>
@@ -44,14 +44,14 @@
         <span>⇄</span> <span data-i18n="nav.switchRole">Switch Role</span>
       </button>
 
-      <div class="notif-bell-btn" id="notifBellBtn" style="display:none" onclick="showAdminPage('registered')">
+      <div class="notif-bell-btn" id="notifBellBtn" style="display:none" onclick="handleNotifBellClick()">
         <span>🔔</span>
-        <div class="notif-count-badge" id="navNotifCount">1</div>
+        <div class="notif-count-badge" id="navNotifCount">0</div>
       </div>
 
       <div class="admin-user-pill" id="adminUserPill" style="display:none">
-        <div class="admin-user-avatar" id="adminAvatarDisplay">SK</div>
-        <span id="adminNameDisplay">Suresh Kumar</span>
+        <div class="admin-user-avatar" id="adminAvatarDisplay">--</div>
+        <span id="adminNameDisplay">Employer</span>
       </div>
 
       <button class="nav-btn" id="navLogoutBtn" style="display:none" onclick="logout()">
@@ -64,8 +64,8 @@
   <!-- 1. GATEWAY VIEW: ROLE SELECTOR ("WHO ARE YOU?") -->
   <!-- ========================================== -->
   <div class="gateway-screen" id="gatewayView">
-    <div class="gateway-tag" data-i18n="gateway.tag">India's Local Labor Network</div>
-    <h1 class="gateway-title" data-i18n-html="gateway.title">Welcome to <em>DailyWork</em></h1>
+    <div class="gateway-tag" data-i18n="gateway.tag">Smart Employment System for Daily Wage Workers</div>
+    <h1 class="gateway-title" data-i18n-html="gateway.title">Welcome to <em>Labour Link</em></h1>
     <p class="gateway-sub" data-i18n="gateway.sub">
       Connecting verified daily wage workers with local contractors & employers in real-time.
     </p>
@@ -107,6 +107,11 @@
     <div class="gateway-features-strip" data-i18n="gateway.features">
       ⚡ Instant Mobile OTP · 🗣️ 8 Languages with Audio Read-Aloud · 📍 10-15 km Radius Matching
     </div>
+    <div style="margin-top:14px;font-size:0.78rem;color:var(--muted)">
+      <button type="button" onclick="openPlatformAdminAuthModal()" style="background:none;border:none;color:var(--muted);cursor:pointer;text-decoration:underline;font-size:0.78rem">
+        🛡️ Platform Administrator Sign In
+      </button>
+    </div>
   </div>
 
   <!-- ========================================== -->
@@ -122,17 +127,32 @@
       </p>
 
       <div style="display:flex;justify-content:center;gap:36px;flex-wrap:wrap;margin-bottom:20px">
-        <div style="text-align:center"><div class="stat-num">12,400+</div><div class="stat-lbl" data-i18n="worker.stat.workers">Registered Workers</div></div>
-        <div style="text-align:center"><div class="stat-num">890+</div><div class="stat-lbl" data-i18n="worker.stat.jobs">Jobs Posted Today</div></div>
-        <div style="text-align:center"><div class="stat-num">₹550</div><div class="stat-lbl" data-i18n="worker.stat.wage">Avg. Daily Wage</div></div>
+        <div style="text-align:center"><div class="stat-num" id="workerHeroWorkers">0</div><div class="stat-lbl" data-i18n="worker.stat.workers">Registered Workers</div></div>
+        <div style="text-align:center"><div class="stat-num" id="workerHeroJobs">0</div><div class="stat-lbl" data-i18n="worker.stat.jobs">Active Jobs</div></div>
+        <div style="text-align:center"><div class="stat-num" id="workerHeroWage">₹0</div><div class="stat-lbl" data-i18n="worker.stat.wage">Avg. Daily Wage</div></div>
       </div>
 
       <div class="worker-tabs-nav">
-        <button class="worker-tab-btn active" onclick="switchWorkerTab('register')">
-          <span data-i18n="worker.tabs.register">📝 Register Profile</span>
+        <button class="worker-tab-btn active" data-tab="register" onclick="switchWorkerTab('register')">
+          <span data-i18n="worker.tabs.register">📝 Register / Edit Profile</span>
         </button>
-        <button class="worker-tab-btn" onclick="switchWorkerTab('availableJobs')">
+        <button class="worker-tab-btn" data-tab="availableJobs" onclick="switchWorkerTab('availableJobs')">
           <span data-i18n="worker.tabs.availableJobs">💼 Available Jobs Near You</span>
+        </button>
+        <button class="worker-tab-btn" data-tab="myWork" onclick="switchWorkerTab('myWork')">
+          <span>📋 My Applications & Work</span>
+        </button>
+        <button class="worker-tab-btn" data-tab="attendance" onclick="switchWorkerTab('attendance')">
+          <span>🕒 Attendance</span>
+        </button>
+        <button class="worker-tab-btn" data-tab="wages" onclick="switchWorkerTab('wages')">
+          <span>💰 Wages &amp; Payments</span>
+        </button>
+        <button class="worker-tab-btn" data-tab="messages" onclick="switchWorkerTab('messages')">
+          <span>💬 Messages</span><span class="tab-unread-pill" id="workerChatUnreadBadge" style="display:none">0</span>
+        </button>
+        <button class="worker-tab-btn" data-tab="complaints" onclick="switchWorkerTab('complaints')">
+          <span>⚖️ Complaints</span>
         </button>
       </div>
 
@@ -245,6 +265,12 @@
                 <div class="field-with-mic">
                   <input type="text" id="pin" placeholder="500072" maxlength="6">
                   <button class="mic-btn" type="button" onclick="startVoiceInput('pin', this)" aria-label="Speak into field">🎤</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
+                  <button type="button" class="btn-secondary" style="padding:6px 12px;font-size:0.76rem" onclick="requestWorkerGpsLocation('profile')">
+                    📍 Use Current GPS (Optional)
+                  </button>
+                  <span id="workerGpsStatus" style="font-size:0.74rem;color:var(--muted)">Address/Pincode also supported</span>
                 </div>
               </div>
 
@@ -553,6 +579,44 @@
               </div>
             </div>
 
+            <div class="field-group" style="margin-bottom:20px">
+              <div class="label-row">
+                <label>Current Availability Status</label>
+              </div>
+              <div class="radio-chips" id="availabilityStatusChips">
+                <div class="radio-chip active" onclick="pickRadioChip('availabilityStatusChips', this)">Available</div>
+                <div class="radio-chip" onclick="pickRadioChip('availabilityStatusChips', this)">Busy</div>
+                <div class="radio-chip" onclick="pickRadioChip('availabilityStatusChips', this)">Unavailable</div>
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom:20px">
+              <div class="label-row">
+                <label>Preferred Job Search Radius</label>
+              </div>
+              <div class="radio-chips" id="workerPrefRadiusChips">
+                <div class="radio-chip" data-km="5" onclick="pickRadioChip('workerPrefRadiusChips', this)">5 km</div>
+                <div class="radio-chip active" data-km="10" onclick="pickRadioChip('workerPrefRadiusChips', this)">10 km</div>
+                <div class="radio-chip" data-km="15" onclick="pickRadioChip('workerPrefRadiusChips', this)">15 km</div>
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom:20px">
+              <div class="label-row">
+                <label>Real-Time Notification Preferences (Consent)</label>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;background:var(--surface);padding:12px 14px;border-radius:10px;border:1px solid var(--border)">
+                <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:0.84rem;color:var(--text);cursor:pointer">
+                  <input type="checkbox" id="workerSmsConsent" style="width:16px;height:16px;accent-color:var(--accent)">
+                  Receive real SMS job & status alerts (when carrier SMS is active)
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:0.84rem;color:var(--text);cursor:pointer">
+                  <input type="checkbox" id="workerWhatsappConsent" style="width:16px;height:16px;accent-color:var(--accent)">
+                  Receive WhatsApp shift & invitation alerts (when WhatsApp provider is approved)
+                </label>
+              </div>
+            </div>
+
             <div class="field-group">
               <div class="label-row">
                 <label id="lbl_emerg" data-i18n="p4.emergency">Emergency Contact Number</label>
@@ -611,24 +675,313 @@
                 <button class="btn-primary" type="button" onclick="switchWorkerTab('availableJobs')" data-i18n="success.viewJobs">
                   Browse Available Jobs Now
                 </button>
-                <button class="btn-secondary" type="button" onclick="window.location.reload()" data-i18n="success.again">
-                  Register Another Worker
+                <button class="btn-secondary" type="button" onclick="goToWorkerStep(1)">
+                  Edit Profile
                 </button>
               </div>
             </div>
           </div>
         </div>
+
+        <!-- Identity & Skill Document Verification (Private Encrypted Storage) -->
+        <div class="form-card" id="workerVerificationCard" style="margin-top:22px">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+            <div>
+              <div class="section-title" style="font-size:1.08rem;margin:0">🪪 Identity &amp; Skill Document Verification</div>
+              <div class="section-desc" style="margin:4px 0 0">Submit Aadhaar, Voter ID, or trade certificates privately for your Verified Worker badge. Documents are never shown publicly.</div>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:6px 12px;font-size:0.78rem" onclick="loadWorkerVerifications()">↻ Refresh Status</button>
+          </div>
+          <div class="form-grid" style="margin-top:14px">
+            <div class="field-group">
+              <label>Document Category</label>
+              <select id="workerDocCategory">
+                <option value="identity">Identity Proof</option>
+                <option value="skill">Skill / Trade Certificate</option>
+                <option value="profile_photo">Profile Photo</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Document Type</label>
+              <select id="workerDocType">
+                <option value="aadhaar_card">Aadhaar Card (Masked Storage)</option>
+                <option value="voter_id">Voter ID</option>
+                <option value="driving_license">Driving License</option>
+                <option value="pan_card">PAN Card</option>
+                <option value="trade_certificate">Trade / Skill Certificate</option>
+                <option value="iti_diploma">ITI / Vocational Diploma</option>
+                <option value="experience_letter">Experience Letter</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Document ID Number (Optional — Masked Automatically)</label>
+              <input type="text" id="workerDocNumber" placeholder="Only last 4 digits retained (XXXX XXXX 1234)">
+            </div>
+            <div class="field-group">
+              <label>Upload File (JPG, PNG, WEBP, or PDF · Max 5 MB) <span class="required">*</span></label>
+              <input type="file" id="workerDocFile" accept=".jpg,.jpeg,.png,.webp,.pdf">
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn-primary" onclick="uploadVerificationFromUi('worker')">📤 Submit for Admin Verification</button>
+          </div>
+          <div id="workerVerificationsList" style="margin-top:16px;display:flex;flex-direction:column;gap:8px"></div>
+        </div>
       </div>
 
       <!-- TAB 2: AVAILABLE JOBS -->
       <div id="workerTabAvailableJobs" style="display:none">
-        <div style="margin-bottom:24px">
+        <div style="margin-bottom:20px">
           <div class="section-title" data-i18n="jobs.title">Live Job Requests Near You</div>
           <div class="section-desc" data-i18n="jobs.sub">
-            Employers in your 10–15 km radius are actively seeking workers for these shifts.
+            Employers in your 5–15 km radius are actively seeking workers for these shifts.
           </div>
         </div>
+
+        <div class="filter-bar" style="margin-bottom:20px">
+          <input type="text" id="workerJobSearch" placeholder="🔍 Search title, skills, or work..." oninput="loadAvailableJobsForWorker()" style="min-width:210px">
+          <input type="text" id="workerJobLocationFilter" placeholder="📍 Area or Pincode (e.g. 500072)" oninput="loadAvailableJobsForWorker()" style="min-width:190px">
+          <select id="workerJobSkillFilter" onchange="loadAvailableJobsForWorker()">
+            <option value="">All Skills & Trades</option>
+            <option>Construction & Building</option>
+            <option>Plumbing</option>
+            <option>Electrical Work</option>
+            <option>Carpentry & Furniture</option>
+            <option>Painting & Whitewashing</option>
+            <option>Farming & Agriculture</option>
+            <option>Loading & Unloading</option>
+            <option>Domestic Help & Cleaning</option>
+            <option>Driving & Transport</option>
+            <option>Welding & Fabrication</option>
+            <option>Masonry & Tiling</option>
+          </select>
+          <select id="workerJobRadiusFilter" onchange="loadAvailableJobsForWorker()">
+            <option value="">All Distances</option>
+            <option value="5">Within 5 km</option>
+            <option value="10">Within 10 km</option>
+            <option value="15">Within 15 km</option>
+          </select>
+          <button type="button" class="btn-secondary" id="workerJobGpsBtn" style="padding:9px 14px;font-size:0.82rem" onclick="requestWorkerGpsLocation('jobs')">
+            📍 Use GPS
+          </button>
+        </div>
+
         <div class="jobs-grid" id="availableJobsList"></div>
+      </div>
+
+      <!-- TAB 3: MY APPLICATIONS & WORK HISTORY -->
+      <div id="workerTabMyWork" style="display:none">
+        <div style="margin-bottom:20px">
+          <div class="section-title">My Applications & Work History</div>
+          <div class="section-desc">Respond to employer invitations, track your applications, and view completed shifts.</div>
+        </div>
+
+        <div class="stat-grid" style="margin-bottom:24px">
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-icon">📩</span></div>
+            <div class="stat-num" id="wStatApplied">0</div>
+            <div class="stat-lbl">Pending / Applied</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-icon">✅</span></div>
+            <div class="stat-num" id="wStatAccepted">0</div>
+            <div class="stat-lbl">Accepted Jobs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-icon">🏆</span></div>
+            <div class="stat-num" id="wStatCompleted">0</div>
+            <div class="stat-lbl">Completed Jobs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-icon">⚡</span></div>
+            <div class="stat-num" id="wStatAvail" style="font-size:1.3rem">Available</div>
+            <div class="stat-lbl">Profile Status</div>
+          </div>
+        </div>
+
+        <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">Employer Job Invitations</div>
+        <div class="jobs-grid" id="workerInvitationsList" style="margin-bottom:28px"></div>
+
+        <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">Application History</div>
+        <div class="jobs-grid" id="workerApplicationsHistoryList" style="margin-bottom:28px"></div>
+
+        <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">Accepted & Completed Work History</div>
+        <div class="jobs-grid" id="workerCompletedHistoryList"></div>
+      </div>
+
+      <!-- TAB 4: DIGITAL ATTENDANCE (CHECK-IN / CHECK-OUT / QR) -->
+      <div id="workerTabAttendance" style="display:none">
+        <div style="margin-bottom:20px">
+          <div class="section-title">Digital Attendance & Site Check-In</div>
+          <div class="section-desc">Check in/out for your accepted shifts using QR scan or self check-in with optional GPS site verification.</div>
+        </div>
+
+        <div class="form-card" style="margin-bottom:24px">
+          <div class="form-grid">
+            <div class="field-group field-full">
+              <label>Accepted Job <span class="required">*</span></label>
+              <select id="workerAttJobSelect" onchange="loadWorkerAttendancePage()">
+                <option value="">Select an accepted job</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Work Date</label>
+              <input type="date" id="workerAttDateInput">
+            </div>
+            <div class="field-group">
+              <label>QR Attendance Token (Optional for QR Check-In)</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="workerAttQrToken" placeholder="LLATT:... or LL-XXXX-XXXX-XXXX">
+                <button type="button" class="btn-secondary" style="white-space:nowrap;padding:8px 12px" onclick="startWorkerQrScan()">📷 Scan QR</button>
+              </div>
+            </div>
+            <div class="field-group field-full" id="workerQrCameraWrap" style="display:none">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <span style="font-size:0.82rem;color:var(--accent2)">Point camera at employer's Site QR Code</span>
+                <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:0.75rem" onclick="stopWorkerQrScan()">Stop Camera</button>
+              </div>
+              <video id="workerQrVideo" autoplay playsinline style="width:100%;max-width:320px;border-radius:12px;border:1px solid var(--border);background:#000"></video>
+            </div>
+            <div class="field-group field-full">
+              <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:0.84rem;color:var(--text);cursor:pointer">
+                <input type="checkbox" id="workerAttVerifyGps" style="width:16px;height:16px;accent-color:var(--accent)">
+                Include current GPS location for optional on-site distance verification (your exact coordinates remain hidden from employers)
+              </label>
+              <div id="workerAttGpsStatus" style="font-size:0.76rem;color:var(--muted);margin-top:4px"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <button type="button" class="btn-primary" onclick="submitWorkerCheckIn(false)">🕒 Check In</button>
+            <button type="button" class="confirm-btn" style="padding:11px 18px;font-size:0.88rem" onclick="submitWorkerCheckIn(true)">📷 QR Check In</button>
+            <button type="button" class="btn-secondary" onclick="submitWorkerCheckOut()">🏁 Check Out</button>
+          </div>
+        </div>
+
+        <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">Attendance History</div>
+        <div class="jobs-grid" id="workerAttendanceHistoryList"></div>
+      </div>
+
+      <!-- TAB 5: PRIVATE CHAT -->
+      <div id="workerTabMessages" style="display:none">
+        <div style="margin-bottom:16px">
+          <div class="section-title">Private Messages</div>
+          <div class="section-desc">Real-time encrypted chat with employers you are connected with.</div>
+        </div>
+        <div class="chat-layout">
+          <div class="chat-threads-panel" id="workerChatThreadsList"></div>
+          <div class="chat-messages-panel">
+            <div class="chat-thread-header">
+              <div>
+                <div style="font-weight:700;font-size:0.95rem" id="workerChatPartnerTitle">Select a conversation</div>
+                <div style="font-size:0.74rem;color:var(--muted)" id="workerChatPartnerSub">Connected employers appear on the left</div>
+              </div>
+              <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem" onclick="refreshActiveChat()">↻ Refresh</button>
+            </div>
+            <div class="chat-stream-box" id="workerChatStreamBox">
+              <div style="text-align:center;color:var(--muted);margin:auto">Choose an employer conversation to view or send messages.</div>
+            </div>
+            <form class="chat-compose-bar" onsubmit="event.preventDefault(); sendChatMessageFromUi('worker');">
+              <input type="text" id="workerChatInput" placeholder="Write a message..." autocomplete="off" style="flex:1">
+              <button class="mic-btn" type="button" onclick="startVoiceInput('workerChatInput', this)" aria-label="Speak message">🎤</button>
+              <button type="submit" class="btn-primary" style="padding:10px 18px">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: WAGES & PAYMENT HISTORY -->
+      <div id="workerTabWages" style="display:none">
+        <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="section-title">My Wages &amp; Payment History</div>
+            <div class="section-desc">Track your agreed daily wages, approved workdays, total payable amounts, and verified payouts.</div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="loadWorkerWagesPage()">↻ Refresh</button>
+        </div>
+
+        <div class="stat-grid" style="margin-bottom:24px">
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-icon">🧮</span></div>
+            <div class="stat-num" id="wWageTotalPayable">₹0</div>
+            <div class="stat-lbl">Total Payable</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-icon">✅</span></div>
+            <div class="stat-num" id="wWagePaidAmount">₹0</div>
+            <div class="stat-lbl">Total Paid</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-icon">⏳</span></div>
+            <div class="stat-num" id="wWagePendingAmount">₹0</div>
+            <div class="stat-lbl">Pending Balance</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-icon">📆</span></div>
+            <div class="stat-num" id="wWageApprovedDays">0</div>
+            <div class="stat-lbl">Approved Workdays</div>
+          </div>
+        </div>
+
+        <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">Wage Records</div>
+        <div class="jobs-grid" id="workerWageHistoryList" style="margin-bottom:28px"></div>
+
+        <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">Payment Transactions</div>
+        <div class="jobs-grid" id="workerPaymentHistoryList"></div>
+      </div>
+
+      <!-- TAB 7: COMPLAINTS & DISPUTES -->
+      <div id="workerTabComplaints" style="display:none">
+        <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="section-title">Complaints &amp; Dispute Support</div>
+            <div class="section-desc">Report fake job postings, unpaid wages, payment problems, or misconduct safely. Evidence and complaint details remain strictly confidential.</div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="loadUserComplaints('worker')">↻ Refresh</button>
+        </div>
+
+        <div class="form-card" style="margin-bottom:24px">
+          <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">Submit a New Complaint</div>
+          <div class="form-grid">
+            <div class="field-group">
+              <label>Category <span class="required">*</span></label>
+              <select id="workerCmpCategory">
+                <option value="Fake Job">Fake Job Posting</option>
+                <option value="Wage Dispute">Wage Dispute</option>
+                <option value="Payment Issue">Payment Issue</option>
+                <option value="Misconduct">Employer Misconduct</option>
+                <option value="Harassment / Safety">Safety / Harassment Issue</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Related Job (Optional)</label>
+              <select id="workerCmpJobSelect">
+                <option value="">None / General Complaint</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Related Payment / Wage (Optional)</label>
+              <select id="workerCmpPaymentSelect">
+                <option value="">None</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Supporting Evidence (Optional · JPG, PNG, WEBP, PDF · Max 5 MB)</label>
+              <input type="file" id="workerCmpEvidenceFile" accept=".jpg,.jpeg,.png,.webp,.pdf">
+            </div>
+            <div class="field-group field-full">
+              <label>Complaint Description <span class="required">*</span></label>
+              <textarea id="workerCmpDescription" rows="3" maxlength="1500" placeholder="Describe what happened clearly (dates, site location, agreed wage, or payment reference)..."></textarea>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end">
+            <button type="button" class="btn-primary" onclick="submitComplaintFromUi('worker')">📨 Submit Complaint</button>
+          </div>
+        </div>
+
+        <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">My Complaint History</div>
+        <div class="jobs-grid" id="workerComplaintsList"></div>
       </div>
     </div>
   </div>
@@ -641,27 +994,40 @@
       <!-- SIDEBAR -->
       <aside class="admin-sidebar">
         <div class="sidebar-label" data-i18n="admin.main">Main</div>
-        <div class="sidebar-link active" onclick="showAdminPage('dashboard', this)">
+        <div class="sidebar-link active" data-page="dashboard" onclick="showAdminPage('dashboard', this)">
           <span>📊</span> <span data-i18n="admin.dashboard">Dashboard</span>
         </div>
-        <div class="sidebar-link" onclick="showAdminPage('post-job', this)">
+        <div class="sidebar-link" data-page="post-job" onclick="showAdminPage('post-job', this)">
           <span>📋</span> <span data-i18n="admin.postJob">Post Job Request</span>
         </div>
-        <div class="sidebar-link" onclick="showAdminPage('my-jobs', this)">
+        <div class="sidebar-link" data-page="my-jobs" onclick="showAdminPage('my-jobs', this)">
           <span>🗂</span> <span data-i18n="admin.myJobs">My Job Posts</span>
         </div>
 
         <div class="sidebar-label" data-i18n="admin.workers">Workers</div>
-        <div class="sidebar-link" onclick="showAdminPage('registered', this)">
+        <div class="sidebar-link" data-page="registered" onclick="showAdminPage('registered', this)">
           <span>👥</span> <span data-i18n="admin.regWorkers">Registered Workers</span>
-          <span class="badge-count" id="sidebarRegCount">7</span>
+          <span class="badge-count" id="sidebarRegCount">0</span>
         </div>
-        <div class="sidebar-link" onclick="showAdminPage('live-list', this)">
+        <div class="sidebar-link" data-page="live-list" onclick="showAdminPage('live-list', this)">
           <span>🟢</span> <span data-i18n="admin.liveList">Live Work List</span>
+        </div>
+        <div class="sidebar-link" data-page="attendance" onclick="showAdminPage('attendance', this)">
+          <span>🕒</span> <span>Attendance &amp; QR</span>
+        </div>
+        <div class="sidebar-link" data-page="wages" onclick="showAdminPage('wages', this)">
+          <span>💰</span> <span>Wages &amp; Payments</span>
+        </div>
+        <div class="sidebar-link" data-page="messages" onclick="showAdminPage('messages', this)">
+          <span>💬</span> <span>Messages</span>
+          <span class="badge-count" id="employerChatUnreadBadge" style="display:none;background:var(--accent);color:#0d0f0e">0</span>
+        </div>
+        <div class="sidebar-link" data-page="complaints" onclick="showAdminPage('complaints', this)">
+          <span>⚖️</span> <span>Complaints</span>
         </div>
 
         <div class="sidebar-label" data-i18n="admin.account">Account</div>
-        <div class="sidebar-link" onclick="showAdminPage('settings', this)">
+        <div class="sidebar-link" data-page="settings" onclick="showAdminPage('settings', this)">
           <span>⚙️</span> <span data-i18n="admin.settings">Settings</span>
         </div>
       </aside>
@@ -672,7 +1038,7 @@
         <div class="admin-page active" id="admin-page-dashboard">
           <div class="page-header">
             <div>
-              <div class="page-title" data-i18n="admin.greeting">Good day, Suresh 👋</div>
+              <div class="page-title" id="adminGreetingTitle"><span data-i18n="admin.greeting">Good day</span><span id="adminGreetingName"></span> 👋</div>
               <div class="page-sub" data-i18n="admin.greetingSub">
                 Here's what's happening across your job posts and site crews today.
               </div>
@@ -684,23 +1050,23 @@
 
           <div class="stat-grid">
             <div class="stat-card">
-              <div class="stat-top"><span class="stat-icon">📋</span><span class="stat-change">+2 today</span></div>
-              <div class="stat-num" id="dashActiveJobs">3</div>
+              <div class="stat-top"><span class="stat-icon">📋</span><span class="stat-change" id="badgeActiveJobs">Live DB</span></div>
+              <div class="stat-num" id="dashActiveJobs">0</div>
               <div class="stat-lbl" data-i18n="admin.stat.activeJobs">Active Job Posts</div>
             </div>
             <div class="stat-card">
-              <div class="stat-top"><span class="stat-icon">👷</span><span class="stat-change">↑ 40%</span></div>
-              <div class="stat-num" id="dashWorkersReg">7</div>
+              <div class="stat-top"><span class="stat-icon">👷</span><span class="stat-change" id="badgeConfirmedWorkers">0 confirmed</span></div>
+              <div class="stat-num" id="dashWorkersReg">0</div>
               <div class="stat-lbl" data-i18n="admin.stat.workersReg">Workers Registered</div>
             </div>
             <div class="stat-card">
-              <div class="stat-top"><span class="stat-icon">📍</span><span class="stat-change">10–15 km</span></div>
-              <div class="stat-num" id="dashActiveRegions">2</div>
+              <div class="stat-top"><span class="stat-icon">📍</span><span class="stat-change" id="badgeActiveRegions">0 districts</span></div>
+              <div class="stat-num" id="dashActiveRegions">0</div>
               <div class="stat-lbl" data-i18n="admin.stat.activeReg">Active Regions</div>
             </div>
             <div class="stat-card">
-              <div class="stat-top"><span class="stat-icon">⏳</span><span class="stat-change">1 pending</span></div>
-              <div class="stat-num">14</div>
+              <div class="stat-top"><span class="stat-icon">⏳</span><span class="stat-change" id="badgePendingApps">0 pending</span></div>
+              <div class="stat-num" id="dashNextJobHours">—</div>
               <div class="stat-lbl" data-i18n="admin.stat.nextJob">Hours to Next Job</div>
             </div>
           </div>
@@ -711,17 +1077,17 @@
             <div>
               <div class="countdown-label" data-i18n="admin.countdown.label">Next job starts in</div>
               <div class="countdown-timer">
-                <div class="ct-block"><div class="ct-num" id="ct-h">13</div><div class="ct-lbl">Hrs</div></div>
+                <div class="ct-block"><div class="ct-num" id="ct-h">00</div><div class="ct-lbl">Hrs</div></div>
                 <div class="ct-sep">:</div>
-                <div class="ct-block"><div class="ct-num" id="ct-m">45</div><div class="ct-lbl">Min</div></div>
+                <div class="ct-block"><div class="ct-num" id="ct-m">00</div><div class="ct-lbl">Min</div></div>
                 <div class="ct-sep">:</div>
-                <div class="ct-block"><div class="ct-num" id="ct-s">22</div><div class="ct-lbl">Sec</div></div>
+                <div class="ct-block"><div class="ct-num" id="ct-s">00</div><div class="ct-lbl">Sec</div></div>
               </div>
             </div>
             <div class="reg-window">
-              <div style="font-size:0.75rem;color:var(--muted)" data-i18n="admin.countdown.window">Registration window open until</div>
-              <strong>Today 10:00 PM</strong>
-              <div style="font-size:0.72rem;color:var(--muted);margin-top:4px">Workers within 10–15 km notified</div>
+              <div style="font-size:0.75rem;color:var(--muted)" data-i18n="admin.countdown.window">Next scheduled shift</div>
+              <strong id="regWindowTime">No upcoming shift</strong>
+              <div style="font-size:0.72rem;color:var(--muted);margin-top:4px" id="regWindowRadius">Post a job to start tracking</div>
             </div>
           </div>
 
@@ -764,6 +1130,16 @@
               <div class="section-title" data-i18n="pj.s1">Job Details</div>
               <div class="field-group" style="margin-bottom:20px">
                 <div class="label-row">
+                  <label>Job Title <span class="required">*</span></label>
+                </div>
+                <div class="field-with-mic">
+                  <input type="text" id="jobTitle" placeholder="e.g. Skilled Brick Masons for 2-Floor Residential Site">
+                  <button class="mic-btn" type="button" onclick="startVoiceInput('jobTitle', this)" aria-label="Speak into field">🎤</button>
+                </div>
+              </div>
+
+              <div class="field-group" style="margin-bottom:20px">
+                <div class="label-row">
                   <label id="lbl_adj_cat"><span data-i18n="pj.cat">Primary Work Category</span> <span class="required">*</span></label>
                   <button class="speak-btn" type="button" onclick="speakLabelAloud(this, '#lbl_adj_cat')">🔊</button>
                 </div>
@@ -779,6 +1155,24 @@
                   <div class="skill-tag type-chip" onclick="selectAdminJobTypeChip(this)" data-t="Driving & Transport">🚗 Driving</div>
                   <div class="skill-tag type-chip" onclick="selectAdminJobTypeChip(this)" data-t="Welding & Fabrication">🪚 Welding</div>
                   <div class="skill-tag type-chip" onclick="selectAdminJobTypeChip(this)" data-t="Masonry & Tiling">🧱 Masonry</div>
+                </div>
+              </div>
+
+              <div class="field-group" style="margin-bottom:20px">
+                <div class="label-row">
+                  <label>Required Skills (select all that apply)</label>
+                </div>
+                <div class="skill-tags" id="adminJobReqSkills">
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Brick Laying</div>
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Masonry</div>
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Plumbing</div>
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Electricals</div>
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Woodwork</div>
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Painting</div>
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Welding</div>
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Tiling</div>
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Loading</div>
+                  <div class="skill-tag" onclick="this.classList.toggle('selected')">Driving</div>
                 </div>
               </div>
 
@@ -841,6 +1235,13 @@
                     <option>2 days</option>
                     <option>Weekly contract</option>
                   </select>
+                </div>
+
+                <div class="field-group">
+                  <div class="label-row">
+                    <label>Working Hours</label>
+                  </div>
+                  <input type="text" id="workingHours" placeholder="e.g. 8:00 AM – 5:00 PM (8 hrs)" value="8:00 AM – 5:00 PM (8 hrs)">
                 </div>
 
                 <div class="field-group">
@@ -965,6 +1366,12 @@
                 <div style="font-size:0.85rem;color:var(--muted)">
                   Workers within <strong id="radiusDisplay" style="color:var(--accent)">10 km</strong> of your site will be notified
                 </div>
+                <div style="margin-top:12px;display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap">
+                  <button type="button" class="btn-secondary" style="padding:6px 14px;font-size:0.78rem" onclick="verifyAdminSiteLocation()">
+                    📍 Verify Site Coordinates
+                  </button>
+                  <span id="adminSiteGeoStatus" style="font-size:0.76rem;color:var(--muted)">Auto-geocoded on post</span>
+                </div>
               </div>
 
               <div class="btn-row">
@@ -980,12 +1387,12 @@
               <div class="section-title" data-i18n="pj.s3">Confirm</div>
               <div class="section-desc">Review all details before publishing this job to workers.</div>
 
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px" id="adminJobReviewGrid"></div>
+              <div class="review-grid" id="adminJobReviewGrid"></div>
 
               <div class="live-banner">
                 <div class="live-dot"></div>
                 <div style="font-size:0.85rem">
-                  <strong>Registration opens immediately.</strong> Workers in your chosen radius can register until <strong style="color:var(--accent)">11:00 PM today</strong>. Registered worker list will activate <strong>1 hour before shift starts</strong>.
+                  <strong>Registration opens immediately.</strong> Matching workers within your selected radius can apply until required vacancies are filled or the job is closed.
                 </div>
               </div>
 
@@ -1021,18 +1428,44 @@
           <div class="job-cards" id="myJobsList"></div>
         </div>
 
-        <!-- ══ REGISTERED WORKERS ══ -->
+        <!-- ══ REGISTERED WORKERS & APPLICATIONS ══ -->
         <div class="admin-page" id="admin-page-registered">
           <div class="page-header">
             <div>
-              <div class="page-title" data-i18n="admin.regWorkers">Registered Workers</div>
-              <div class="page-sub">Workers who signed up for your active jobs within your radius.</div>
+              <div class="page-title" data-i18n="admin.regWorkers">Applications & Workers</div>
+              <div class="page-sub">Review job applicants, accept or reject candidates, and browse worker availability.</div>
             </div>
           </div>
 
+          <!-- Job Applications Panel -->
+          <div class="form-card" style="margin-bottom:24px">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+              <div>
+                <div class="section-title" style="margin-bottom:2px">Job Applications</div>
+                <div style="font-size:0.82rem;color:var(--muted)">Only accept up to each job's required worker limit. Workers are notified on every update.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <select id="filterAppJobSelect" onchange="loadEmployerApplications()" style="width:auto;padding:8px 12px;font-size:0.85rem">
+                  <option value="">All My Jobs</option>
+                </select>
+                <select id="filterAppStatusSelect" onchange="loadEmployerApplications()" style="width:auto;padding:8px 12px;font-size:0.85rem">
+                  <option value="">All Application Statuses</option>
+                  <option value="Applied">Applied</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Withdrawn">Withdrawn</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+            </div>
+            <div id="employerApplicationsContainer" class="job-cards"></div>
+          </div>
+
+          <div class="section-title" style="margin-bottom:12px">Worker Directory & Nearby Invitations</div>
           <div class="filter-bar">
-            <div class="field-with-mic" style="width:280px">
-              <input type="text" id="workerSearchInput" data-i18n-ph="tbl.search.ph" placeholder="🔍 Search by name, mobile..." oninput="loadAdminRegisteredWorkers()">
+            <div class="field-with-mic" style="width:240px">
+              <input type="text" id="workerSearchInput" data-i18n-ph="tbl.search.ph" placeholder="🔍 Search by name, skills..." oninput="loadAdminRegisteredWorkers()">
               <button class="mic-btn" type="button" onclick="startVoiceInput('workerSearchInput', this)" aria-label="Speak into field">🎤</button>
             </div>
             <select id="filterTradeSelect" onchange="loadAdminRegisteredWorkers()">
@@ -1047,7 +1480,10 @@
             <select id="filterStatusSelect" onchange="loadAdminRegisteredWorkers()">
               <option value="" data-i18n="tbl.allStatuses">All Statuses</option>
               <option value="Confirmed">Confirmed</option>
-              <option value="Pending">Pending</option>
+              <option value="Registered">Registered</option>
+            </select>
+            <select id="inviteTargetJobSelect" onchange="loadAdminRegisteredWorkers()" style="max-width:240px">
+              <option value="">Select Job for Distance & Invite</option>
             </select>
           </div>
 
@@ -1081,7 +1517,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:10px">
               <div class="live-dot"></div>
-              <span style="font-size:0.85rem;color:var(--accent2)" data-i18n="live.badge">Work starts in 58 minutes</span>
+              <span style="font-size:0.85rem;color:var(--accent2)" id="liveWorkBadge" data-i18n="live.badge">Active Confirmed Roster</span>
             </div>
           </div>
 
@@ -1102,10 +1538,10 @@
                     <th data-i18n="tbl.trade">Work Type</th>
                     <th data-i18n="tbl.exp">Experience</th>
                     <th>Skills</th>
-                    <th data-i18n="tbl.distance">Distance</th>
+                    <th data-i18n="tbl.distance">Travel / Area</th>
                     <th>Contact</th>
                     <th data-i18n="tbl.wage">Wage</th>
-                    <th>Arrival</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody id="liveTableBody"></tbody>
@@ -1138,19 +1574,32 @@
             <div class="form-grid">
               <div class="field-group">
                 <label data-i18n="settings.fullName">Full Name</label>
-                <input type="text" id="settingsFullName" value="Suresh Kumar">
+                <input type="text" id="settingsFullName" placeholder="Your full name">
               </div>
               <div class="field-group">
                 <label data-i18n="settings.mobile">Mobile Number</label>
-                <input type="tel" id="settingsMobile" value="+91 98765 43210">
+                <input type="tel" id="settingsMobile" placeholder="+91 XXXXXXXXXX" readonly>
               </div>
               <div class="field-group">
                 <label data-i18n="settings.company">Company / Contractor Name</label>
-                <input type="text" id="settingsCompany" value="SK Constructions Pvt Ltd">
+                <input type="text" id="settingsCompany" placeholder="Company or Contractor Name">
               </div>
               <div class="field-group">
                 <label data-i18n="settings.gst">GST / Business ID</label>
-                <input type="text" id="settingsGst" placeholder="36AAAAA0000A1Z5">
+                <input type="text" id="settingsGst" placeholder="Optional GST / Business ID">
+              </div>
+              <div class="field-group field-full">
+                <label>Notification Channels (Consent)</label>
+                <div style="display:flex;flex-direction:column;gap:8px;background:var(--surface);padding:12px 14px;border-radius:10px;border:1px solid var(--border)">
+                  <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:0.84rem;color:var(--text);cursor:pointer">
+                    <input type="checkbox" id="settingsSmsConsent" style="width:16px;height:16px;accent-color:var(--accent)">
+                    Receive SMS alerts for new applications, withdrawals, and approaching shifts
+                  </label>
+                  <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:0.84rem;color:var(--text);cursor:pointer">
+                    <input type="checkbox" id="settingsWhatsappConsent" style="width:16px;height:16px;accent-color:var(--accent)">
+                    Receive WhatsApp alerts when provider gateway is active
+                  </label>
+                </div>
               </div>
             </div>
             <div class="btn-row">
@@ -1159,9 +1608,433 @@
               </button>
             </div>
           </div>
+
+          <div class="form-card" style="margin-top:22px">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+              <div>
+                <div class="section-title" style="font-size:1.08rem;margin:0">🪪 Business &amp; Employer Verification</div>
+                <div class="section-desc" style="margin:4px 0 0">Submit GST Certificate, Company Registration, or ID proof for your Verified Employer badge.</div>
+              </div>
+              <button type="button" class="btn-secondary" style="padding:6px 12px;font-size:0.78rem" onclick="loadEmployerVerifications()">↻ Refresh Status</button>
+            </div>
+            <div class="form-grid" style="margin-top:14px">
+              <div class="field-group">
+                <label>Document Type</label>
+                <select id="employerDocType">
+                  <option value="gst_certificate">GST Registration Certificate</option>
+                  <option value="company_registration">Company / Trade License</option>
+                  <option value="pan_card">Business PAN Card</option>
+                  <option value="aadhaar_card">Authorized Signatory Aadhaar (Masked)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Document Number (Optional — Masked Automatically)</label>
+                <input type="text" id="employerDocNumber" placeholder="Only last 4 characters retained">
+              </div>
+              <div class="field-group field-full">
+                <label>Upload Verification Document (JPG, PNG, WEBP, or PDF · Max 5 MB) <span class="required">*</span></label>
+                <input type="file" id="employerDocFile" accept=".jpg,.jpeg,.png,.webp,.pdf">
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <button type="button" class="btn-primary" onclick="uploadVerificationFromUi('employer')">📤 Submit for Admin Verification</button>
+            </div>
+            <div id="employerVerificationsList" style="margin-top:16px;display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+
+        <!-- ══ DIGITAL ATTENDANCE & SITE QR ══ -->
+        <div class="admin-page" id="admin-page-attendance">
+          <div class="page-header">
+            <div>
+              <div class="page-title">🕒 Digital Attendance &amp; Site QR</div>
+              <div class="page-sub">Generate on-site attendance QR codes, review worker GPS check-ins, and approve shift records.</div>
+            </div>
+          </div>
+
+          <div class="form-card" style="margin-bottom:22px">
+            <div class="section-title" style="font-size:1.05rem;margin-bottom:10px">Site Attendance QR Generator</div>
+            <div class="form-grid">
+              <div class="field-group">
+                <label>Select Job Site</label>
+                <select id="adminAttJobSelect" onchange="loadAdminAttendancePage()">
+                  <option value="">All My Jobs</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Work Date</label>
+                <input type="date" id="adminAttDateInput">
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+              <button type="button" class="btn-primary" onclick="generateAdminJobQr()">📷 Generate Site QR Code</button>
+              <button type="button" class="btn-secondary" onclick="loadAdminAttendancePage()">↻ Refresh Attendance</button>
+            </div>
+            <div id="adminQrOutputBox" style="margin-top:16px;display:none">
+              <div class="qr-display-box">
+                <div id="adminQrSvgWrap"></div>
+                <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem" id="adminQrShortCode">LL-0000-0000</div>
+                <div style="font-size:0.72rem;color:#444" id="adminQrMeta">Valid for site check-in</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-card" style="padding:0;overflow:hidden">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+              <div class="section-title" style="font-size:1.02rem;margin:0">Attendance Approvals &amp; History</div>
+            </div>
+            <div class="workers-table-wrap">
+              <table class="workers-table">
+                <thead>
+                  <tr>
+                    <th>Worker</th>
+                    <th>Job / Date</th>
+                    <th>Check-In</th>
+                    <th>Check-Out / Hrs</th>
+                    <th>Verification</th>
+                    <th>Approval</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminAttendanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PRIVATE MESSAGES (EMPLOYER) ══ -->
+        <div class="admin-page" id="admin-page-messages">
+          <div class="page-header">
+            <div>
+              <div class="page-title">💬 Private Messages</div>
+              <div class="page-sub">Direct real-time chat with applicants, invited, and hired workers.</div>
+            </div>
+          </div>
+          <div class="chat-layout">
+            <div class="chat-threads-panel" id="employerChatThreadsList"></div>
+            <div class="chat-messages-panel">
+              <div class="chat-thread-header">
+                <div>
+                  <div style="font-weight:700;font-size:0.95rem" id="employerChatPartnerTitle">Select a worker conversation</div>
+                  <div style="font-size:0.74rem;color:var(--muted)" id="employerChatPartnerSub">Applicants &amp; hired workers appear on the left</div>
+                </div>
+                <button type="button" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem" onclick="refreshActiveChat()">↻ Refresh</button>
+              </div>
+              <div class="chat-stream-box" id="employerChatStreamBox">
+                <div style="text-align:center;color:var(--muted);margin:auto">Select a conversation on the left to chat in real time.</div>
+              </div>
+              <form class="chat-compose-bar" onsubmit="event.preventDefault(); sendChatMessageFromUi('employer');">
+                <input type="text" id="employerChatInput" placeholder="Write a message..." autocomplete="off" style="flex:1">
+                <button class="mic-btn" type="button" onclick="startVoiceInput('employerChatInput', this)" aria-label="Speak message">🎤</button>
+                <button type="submit" class="btn-primary" style="padding:10px 18px">Send</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ WAGE MANAGEMENT & PAYMENTS (EMPLOYER) ══ -->
+        <div class="admin-page" id="admin-page-wages">
+          <div class="page-header">
+            <div>
+              <div class="page-title">💰 Wage Management &amp; Payments</div>
+              <div class="page-sub">Calculate payable wages from agreed rates &amp; approved days, approve completed work, and pay workers via Razorpay Sandbox.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="status-pill status-open" id="adminPayGatewayStatus">Gateway: Checking...</span>
+              <button type="button" class="btn-secondary" onclick="loadAdminWagesPage()">↻ Refresh</button>
+            </div>
+          </div>
+
+          <div class="stat-grid" style="margin-bottom:22px">
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-icon">🧮</span></div>
+              <div class="stat-num" id="eWageTotalPayable">₹0</div>
+              <div class="stat-lbl">Total Wage Bill</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-icon">✅</span></div>
+              <div class="stat-num" id="eWagePaidAmount">₹0</div>
+              <div class="stat-lbl">Paid Amount</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-icon">⏳</span></div>
+              <div class="stat-num" id="eWagePendingAmount">₹0</div>
+              <div class="stat-lbl">Pending Balance</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-icon">📄</span></div>
+              <div class="stat-num" id="eWageRecordCount">0</div>
+              <div class="stat-lbl">Wage Records</div>
+            </div>
+          </div>
+
+          <div class="form-card" style="margin-bottom:22px">
+            <div class="section-title" style="font-size:1.05rem;margin-bottom:10px">Record Work &amp; Calculate Wage Payable</div>
+            <div class="form-grid">
+              <div class="field-group">
+                <label>Job Posting <span class="required">*</span></label>
+                <select id="adminWageJobSelect" onchange="onAdminWageJobChange()">
+                  <option value="">Select Job Posting</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Accepted Worker <span class="required">*</span></label>
+                <select id="adminWageWorkerSelect" onchange="onAdminWageWorkerChange()">
+                  <option value="">Select Worker</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Work Date <span class="required">*</span></label>
+                <input type="date" id="adminWageDateInput">
+              </div>
+              <div class="field-group">
+                <label>Agreed Daily Wage (₹) <span class="required">*</span></label>
+                <input type="number" id="adminWageDailyInput" min="50" step="10" placeholder="e.g. 650" oninput="updateAdminWagePreview()">
+              </div>
+              <div class="field-group">
+                <label>Days Worked <span class="required">*</span></label>
+                <input type="number" id="adminWageDaysInput" min="0.5" max="366" step="0.5" value="1" oninput="updateAdminWagePreview()">
+              </div>
+              <div class="field-group">
+                <label>Bonus (₹)</label>
+                <input type="number" id="adminWageBonusInput" min="0" step="10" value="0" oninput="updateAdminWagePreview()">
+              </div>
+              <div class="field-group">
+                <label>Deduction (₹)</label>
+                <input type="number" id="adminWageDeductInput" min="0" step="10" value="0" oninput="updateAdminWagePreview()">
+              </div>
+              <div class="field-group">
+                <label>Notes</label>
+                <input type="text" id="adminWageNotesInput" placeholder="Completed shift remarks (optional)">
+              </div>
+              <div class="field-group field-full">
+                <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:0.84rem;color:var(--text);cursor:pointer">
+                  <input type="checkbox" id="adminWageApproveCheck" checked style="width:16px;height:16px;accent-color:var(--accent)">
+                  Record completed work and mark wage as Approved
+                </label>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:14px">
+              <div style="font-size:0.95rem;font-weight:700">
+                Total Payable: <span id="adminWageNetPreview" style="color:var(--accent);font-family:'Syne',sans-serif;font-size:1.15rem">₹0</span>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button type="button" class="btn-secondary" onclick="syncAdminWagesFromAttendance()">🧮 Calculate from Approved Attendance</button>
+                <button type="button" class="btn-primary" onclick="submitAdminWageRecord()">💾 Save Wage Record</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-card" style="padding:0;overflow:hidden;margin-bottom:22px">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+              <div class="section-title" style="font-size:1.02rem;margin:0">Wage Records &amp; Payout Actions</div>
+            </div>
+            <div class="workers-table-wrap">
+              <table class="workers-table">
+                <thead>
+                  <tr>
+                    <th>Worker</th>
+                    <th>Job &amp; Date</th>
+                    <th>Rate × Days</th>
+                    <th>Net Payable</th>
+                    <th>Work Approval</th>
+                    <th>Payment Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminWagesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="form-card" style="padding:0;overflow:hidden">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+              <div class="section-title" style="font-size:1.02rem;margin:0">Payment Transactions Log</div>
+            </div>
+            <div class="workers-table-wrap">
+              <table class="workers-table">
+                <thead>
+                  <tr>
+                    <th>Tx Ref</th>
+                    <th>Worker &amp; Job</th>
+                    <th>Amount</th>
+                    <th>Method / Gateway Order</th>
+                    <th>Status</th>
+                    <th>Date / Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="adminPaymentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ EMPLOYER COMPLAINTS & SUPPORT ══ -->
+        <div class="admin-page" id="admin-page-complaints">
+          <div class="page-header">
+            <div>
+              <div class="page-title">⚖️ Complaints &amp; Reports</div>
+              <div class="page-sub">Submit private complaints, attach supporting documents, and track resolution updates from Platform Administration.</div>
+            </div>
+            <button type="button" class="btn-secondary" onclick="loadUserComplaints('employer')">↻ Refresh</button>
+          </div>
+
+          <div class="form-card" style="margin-bottom:22px">
+            <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">Submit Complaint</div>
+            <div class="form-grid">
+              <div class="field-group">
+                <label>Category <span class="required">*</span></label>
+                <select id="employerCmpCategory">
+                  <option value="Misconduct">Misconduct / No-Show</option>
+                  <option value="Payment Issue">Payment / Gateway Issue</option>
+                  <option value="Wage Dispute">Wage Dispute</option>
+                  <option value="Verification Issue">Verification Issue</option>
+                  <option value="Fake Job">Suspicious Activity / Report</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Related Job (Optional)</label>
+                <select id="employerCmpJobSelect">
+                  <option value="">None / General Complaint</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Related Payment (Optional)</label>
+                <select id="employerCmpPaymentSelect">
+                  <option value="">None</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Supporting Evidence (Optional · JPG, PNG, WEBP, PDF · Max 5 MB)</label>
+                <input type="file" id="employerCmpEvidenceFile" accept=".jpg,.jpeg,.png,.webp,.pdf">
+              </div>
+              <div class="field-group field-full">
+                <label>Description <span class="required">*</span></label>
+                <textarea id="employerCmpDescription" rows="3" maxlength="1500" placeholder="Provide clear details for the Platform Administrator..."></textarea>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:flex-end">
+              <button type="button" class="btn-primary" onclick="submitComplaintFromUi('employer')">📨 Submit Complaint</button>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="section-title" style="font-size:1.05rem;margin-bottom:12px">My Submitted Complaints</div>
+            <div id="employerComplaintsList"></div>
+          </div>
         </div>
       </main>
     </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3B. PLATFORM ADMINISTRATOR VIEW            -->
+  <!-- ========================================== -->
+  <div class="portal-view" id="platformAdminView" style="display:none">
+    <main class="admin-main" style="max-width:1100px;margin:0 auto">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🛡️ Platform Administration</div>
+          <div class="page-sub">Dedicated governance & complaint resolution console.</div>
+        </div>
+        <button class="btn-secondary" onclick="loadPlatformAdminOverview()">↻ Refresh</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-icon">👷</span></div>
+          <div class="stat-num" id="paTotalWorkers">0</div>
+          <div class="stat-lbl">Verified Workers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-icon">💼</span></div>
+          <div class="stat-num" id="paTotalEmployers">0</div>
+          <div class="stat-lbl">Registered Employers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-icon">📋</span></div>
+          <div class="stat-num" id="paActiveJobs">0</div>
+          <div class="stat-lbl">Active Jobs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-icon">⚖️</span></div>
+          <div class="stat-num" id="paOpenComplaints">0</div>
+          <div class="stat-lbl">Open Complaints</div>
+        </div>
+      </div>
+
+      <div class="form-card" style="margin-bottom:22px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+          <div>
+            <div class="section-title" style="margin:0">Complaints &amp; Moderation Queue</div>
+            <div class="section-desc" style="margin:4px 0 0">Review complaints, inspect confidential supporting evidence, and record resolution notes.</div>
+          </div>
+          <select id="paComplaintStatusFilter" onchange="renderPlatformComplaintsFiltered()" style="width:auto;padding:7px 12px;font-size:0.82rem">
+            <option value="">All Statuses</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div id="paComplaintsContainer" style="margin-top:12px"></div>
+      </div>
+
+      <div class="form-card" style="margin-bottom:22px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+          <div>
+            <div class="section-title" style="margin:0">👥 Worker &amp; Employer Account Moderation</div>
+            <div class="section-desc" style="margin:4px 0 0">Manage worker and employer accounts, enforce suspensions with documented reasons, or restore verified access.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" id="paAccountSearchInput" oninput="renderPlatformAccountsFiltered()" placeholder="Search name, company, mobile..." style="width:210px;padding:7px 12px;font-size:0.82rem">
+            <select id="paAccountRoleFilter" onchange="renderPlatformAccountsFiltered()" style="width:auto;padding:7px 12px;font-size:0.82rem">
+              <option value="">All Accounts</option>
+              <option value="worker">Workers Only</option>
+              <option value="employer">Employers Only</option>
+              <option value="suspended">Suspended Only</option>
+            </select>
+          </div>
+        </div>
+        <div id="paAccountsContainer" style="margin-top:12px"></div>
+      </div>
+
+      <div class="form-card" style="margin-bottom:22px">
+        <div class="section-title">🚨 Reported Jobs &amp; Suspicious Activity</div>
+        <div class="section-desc">Investigate jobs with complaints or security alerts and suspend or restore job postings.</div>
+        <div id="paSuspiciousContainer"></div>
+      </div>
+
+      <div class="form-card" style="margin-bottom:22px">
+        <div class="section-title">🪪 Document Verification Queue</div>
+        <div class="section-desc">Review private identity, skill, and business documents submitted by workers and employers. Provide a clear reason on rejection.</div>
+        <div id="paVerificationsContainer"></div>
+      </div>
+
+      <div class="form-card" style="margin-bottom:22px">
+        <div class="section-title">⭐ Ratings &amp; Reviews Moderation</div>
+        <div class="section-desc">Monitor completed-job reviews and hide or restore inappropriate feedback.</div>
+        <div id="paReviewsContainer"></div>
+      </div>
+
+      <div class="form-card" style="margin-bottom:22px">
+        <div class="section-title">📜 Admin Moderation Audit Log</div>
+        <div class="section-desc">Chronological trail of verified administrator actions across complaints, accounts, jobs, documents, and reviews.</div>
+        <div id="paAuditLogsContainer"></div>
+      </div>
+
+      <div class="form-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+          <div>
+            <div class="section-title" style="margin:0">🔌 External API Integrations Status</div>
+            <div class="section-desc" style="margin:4px 0 0">Live configuration health for server-side Render environment variables. Credentials are never shown in the browser.</div>
+          </div>
+          <button class="btn-secondary" id="paRunIntegrationTestsBtn" onclick="runPlatformIntegrationTest('all')">🧪 Run Live Configuration Tests</button>
+        </div>
+        <div id="paIntegrationsContainer" style="margin-top:12px"></div>
+      </div>
+    </main>
   </div>
 
   <!-- ========================================== -->
@@ -1192,23 +2065,17 @@
 
       <!-- Step 2: 6-Digit OTP -->
       <div id="otpVerifyStep" style="display:none">
-        <div style="font-size:0.85rem;color:var(--muted);text-align:center;margin-bottom:12px">
+        <div style="font-size:0.85rem;color:var(--muted);text-align:center;margin-bottom:16px">
           Code sent to <strong id="otpSentToText" style="color:var(--text)">+91 ...</strong>
         </div>
 
-        <div class="otp-container">
+        <div class="otp-container" style="margin-bottom:20px">
           <input type="text" class="otp-digit" id="otp1" maxlength="1" oninput="handleOtpDigitInput(this, 'otp2', null)" onkeydown="handleOtpKeyDown(event, this, null)">
           <input type="text" class="otp-digit" id="otp2" maxlength="1" oninput="handleOtpDigitInput(this, 'otp3', 'otp1')" onkeydown="handleOtpKeyDown(event, this, 'otp1')">
           <input type="text" class="otp-digit" id="otp3" maxlength="1" oninput="handleOtpDigitInput(this, 'otp4', 'otp2')" onkeydown="handleOtpKeyDown(event, this, 'otp2')">
           <input type="text" class="otp-digit" id="otp4" maxlength="1" oninput="handleOtpDigitInput(this, 'otp5', 'otp3')" onkeydown="handleOtpKeyDown(event, this, 'otp3')">
           <input type="text" class="otp-digit" id="otp5" maxlength="1" oninput="handleOtpDigitInput(this, 'otp6', 'otp4')" onkeydown="handleOtpKeyDown(event, this, 'otp4')">
           <input type="text" class="otp-digit" id="otp6" maxlength="1" oninput="handleOtpDigitInput(this, null, 'otp5')" onkeydown="handleOtpKeyDown(event, this, 'otp5')">
-        </div>
-
-        <div style="display:flex;justify-content:center;margin-bottom:18px">
-          <button class="sms-autofill-btn" type="button" onclick="autoFillOtp()" data-i18n="auth.btn.autofill">
-            ⚡ Auto-Fill Demo OTP
-          </button>
         </div>
 
         <button class="btn-primary" style="width:100%;justify-content:center" id="verifyOtpBtn" onclick="verifyEnteredOtp()">
@@ -1224,7 +2091,7 @@
     </div>
   </div>
 
-  <!-- ADMIN AUTH (PASSWORD OR SIGNUP) MODAL -->
+  <!-- ADMIN AUTH (PASSWORD, RESET OR SIGNUP) MODAL -->
   <div class="modal-overlay" id="adminAuthModal">
     <div class="modal-box">
       <button class="modal-close-x" onclick="closeAuthModal()">✕</button>
@@ -1236,23 +2103,75 @@
       <div id="adminLoginForm">
         <div class="field-group" style="margin-bottom:14px">
           <label data-i18n="auth.mobile.label">Mobile Number</label>
-          <input type="tel" id="adminLoginMobile" placeholder="9876543210" value="9876543210">
+          <input type="tel" id="adminLoginMobile" data-i18n-ph="auth.mobile.ph" placeholder="Enter 10-digit mobile number" maxlength="10">
         </div>
         <div class="field-group" style="margin-bottom:20px">
           <label data-i18n="auth.admin.pwd.label">Password</label>
-          <input type="password" id="adminLoginPassword" placeholder="admin123" value="admin123">
+          <input type="password" id="adminLoginPassword" data-i18n-ph="auth.admin.pwd.ph" placeholder="Enter your password">
         </div>
         <button class="btn-primary" style="width:100%;justify-content:center" onclick="handleAdminPasswordLogin()">
           <span data-i18n="auth.admin.loginBtn">Sign In with Password</span>
         </button>
       </div>
 
-      <div style="text-align:center;margin-top:20px;font-size:0.82rem;color:var(--muted)" id="adminSignupTabPrompt">
-        <span>New admin or forgot password?</span><br>
+      <!-- Password Reset Form (via Verified Mobile OTP) -->
+      <div id="adminResetForm" style="display:none">
+        <div class="field-group" style="margin-bottom:12px">
+          <label data-i18n="auth.mobile.label">Registered Mobile Number</label>
+          <div style="display:flex;gap:8px">
+            <input type="tel" id="resetPwdMobile" placeholder="10-digit mobile" maxlength="10">
+            <button type="button" class="btn-secondary" id="sendResetOtpBtn" onclick="requestEmployerPasswordReset()" style="white-space:nowrap">Send OTP</button>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:12px">
+          <label>6-Digit OTP</label>
+          <input type="text" id="resetPwdOtp" placeholder="Enter OTP received on SMS" maxlength="6">
+        </div>
+        <div class="field-group" style="margin-bottom:18px">
+          <label>New Strong Password (8+ chars, letters & numbers)</label>
+          <input type="password" id="resetPwdNew" placeholder="Enter new password">
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center" onclick="submitEmployerPasswordReset()">
+          Reset Password
+        </button>
+        <div style="text-align:center;margin-top:14px">
+          <button type="button" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.8rem" onclick="switchAdminAuthTab('login')">
+            ← Back to Sign In
+          </button>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:18px;font-size:0.82rem;color:var(--muted)" id="adminSignupTabPrompt">
+        <button type="button" style="background:none;border:none;color:var(--muted);cursor:pointer;text-decoration:underline;margin-bottom:10px" onclick="switchAdminAuthTab('reset')">
+          Forgot password? Reset via OTP
+        </button><br>
+        <span>New employer / contractor?</span><br>
         <button style="background:none;border:none;color:var(--accent);cursor:pointer;font-weight:700;margin-top:4px" onclick="switchAdminAuthTab('otp')">
-          Sign In with Mobile OTP →
+          Verify Mobile OTP & Create Account →
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- PLATFORM ADMIN LOGIN MODAL -->
+  <div class="modal-overlay" id="platformAdminAuthModal">
+    <div class="modal-box">
+      <button class="modal-close-x" onclick="closeAuthModal()">✕</button>
+      <div class="modal-header-icon">🛡️</div>
+      <div class="modal-title">Platform Admin Sign In</div>
+      <div class="modal-sub">Authorized Labour Link governance personnel only.</div>
+
+      <div class="field-group" style="margin-bottom:14px">
+        <label>Admin Mobile Number</label>
+        <input type="tel" id="paLoginMobile" placeholder="Enter 10-digit mobile number" maxlength="10">
+      </div>
+      <div class="field-group" style="margin-bottom:20px">
+        <label>Password</label>
+        <input type="password" id="paLoginPassword" placeholder="Enter platform admin password">
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center" onclick="handlePlatformAdminLogin()">
+        Sign In to Moderation Console
+      </button>
     </div>
   </div>
 
@@ -1265,19 +2184,19 @@
 
       <div class="field-group" style="margin-bottom:12px">
         <label data-i18n="auth.admin.name">Admin Full Name</label>
-        <input type="text" id="adminSignupName" placeholder="e.g. Suresh Kumar">
+        <input type="text" id="adminSignupName" placeholder="Enter your full name">
       </div>
       <div class="field-group" style="margin-bottom:12px">
         <label data-i18n="auth.mobile.label">Mobile Number</label>
         <input type="tel" id="adminSignupMobile" readonly style="opacity:0.7">
       </div>
       <div class="field-group" style="margin-bottom:12px">
-        <label data-i18n="auth.admin.pwd.label">Set Password</label>
-        <input type="password" id="adminSignupPassword" placeholder="Create secure password">
+        <label data-i18n="auth.admin.pwd.label">Set Password (8+ chars, letters & numbers)</label>
+        <input type="password" id="adminSignupPassword" placeholder="Create strong password">
       </div>
       <div class="field-group" style="margin-bottom:12px">
         <label data-i18n="auth.admin.company">Company / Contractor Name</label>
-        <input type="text" id="adminSignupCompany" placeholder="e.g. SK Constructions Pvt Ltd">
+        <input type="text" id="adminSignupCompany" placeholder="Company or contractor name">
       </div>
       <div class="field-group" style="margin-bottom:20px">
         <label data-i18n="settings.region">Primary Region</label>
@@ -1311,21 +2230,115 @@
     </div>
   </div>
 
-  <!-- SIMULATED REALISTIC SMS DRAWER (Top-Right) -->
-  <div class="simulated-sms-banner" id="simulatedSmsBanner">
-    <div class="sms-header">
-      <span class="sms-badge">INCOMING SMS</span>
-      <span style="font-size:0.75rem;color:var(--muted)">Just now</span>
+  <!-- EDIT JOB MODAL -->
+  <div class="modal-overlay" id="editJobModal">
+    <div class="modal-box">
+      <button class="modal-close-x" onclick="closeEditJobModal()">✕</button>
+      <div class="modal-header-icon">✏️</div>
+      <div class="modal-title">Edit Job Posting</div>
+      <div class="modal-sub">Update job details without losing existing applicants.</div>
+      <input type="hidden" id="editJobId">
+      <div class="field-group" style="margin-bottom:10px">
+        <label>Job Title</label>
+        <input type="text" id="editJobTitle">
+      </div>
+      <div class="form-grid" style="margin-bottom:10px">
+        <div class="field-group">
+          <label>Workers Required</label>
+          <input type="number" id="editJobWorkersCount" min="1" max="500">
+        </div>
+        <div class="field-group">
+          <label>Daily Wage (₹)</label>
+          <input type="number" id="editJobWage" min="100" max="10000">
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:10px">
+        <div class="field-group">
+          <label>Work Date</label>
+          <input type="date" id="editJobDate">
+        </div>
+        <div class="field-group">
+          <label>Working Hours</label>
+          <input type="text" id="editJobHours" placeholder="8:00 AM – 5:00 PM">
+        </div>
+      </div>
+      <div class="field-group" style="margin-bottom:10px">
+        <label>Site Address</label>
+        <input type="text" id="editJobAddress">
+      </div>
+      <div class="field-group" style="margin-bottom:16px">
+        <label>Required Skills (comma-separated)</label>
+        <input type="text" id="editJobSkills" placeholder="Masonry, Tiling">
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn-secondary" onclick="closeEditJobModal()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveEditedJob()">Save Changes</button>
+      </div>
     </div>
-    <div class="sms-text">
-      From <strong>DailyWork</strong> to +91 <span id="smsPhoneDisplay">...</span>:<br>
-      Your verification OTP code is:
-      <div class="sms-code-highlight" id="smsCodeHighlight">000000</div>
-      Valid for 10 minutes. Do not share with anyone.
+  </div>
+
+  <!-- NOTIFICATION HISTORY MODAL (Worker & Employer) -->
+  <div class="modal-overlay" id="notificationsModal">
+    <div class="modal-box" style="max-width:600px">
+      <button class="modal-close-x" onclick="closeNotificationsModal()">✕</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;padding-right:28px;flex-wrap:wrap">
+        <div class="modal-title" style="margin:0;font-size:1.25rem">🔔 Notifications</div>
+        <span id="liveConnStatusBadge" style="font-size:0.75rem;color:var(--accent2);background:var(--surface);padding:4px 10px;border-radius:99px;border:1px solid var(--border)">
+          🟢 Live Stream
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn-secondary" id="notifTabAll" style="padding:5px 12px;font-size:0.78rem;border-color:var(--accent);color:var(--accent)" onclick="loadNotificationHistory(false)">All</button>
+          <button type="button" class="btn-secondary" id="notifTabUnread" style="padding:5px 12px;font-size:0.78rem" onclick="loadNotificationHistory(true)">Unread Only</button>
+        </div>
+        <button type="button" class="btn-secondary" style="padding:5px 12px;font-size:0.78rem" onclick="markAllVisibleNotificationsRead()">✓ Mark All Read</button>
+      </div>
+      <div id="notificationHistoryList" style="max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="sms-autofill-btn" onclick="autoFillOtp()">⚡ Auto-Fill Code</button>
-      <button class="btn-secondary" style="padding:6px 12px;font-size:0.75rem" onclick="closeSmsBanner()">Dismiss</button>
+  </div>
+
+  <!-- RATE & REVIEW MODAL -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal-box" style="max-width:460px">
+      <button class="modal-close-x" onclick="closeReviewModal()">✕</button>
+      <div class="modal-header-icon">⭐</div>
+      <div class="modal-title" id="reviewModalTitle">Submit Rating &amp; Review</div>
+      <div class="modal-sub" id="reviewModalSub">Rate your completed work experience (1–5 stars).</div>
+      <input type="hidden" id="reviewTargetType">
+      <input type="hidden" id="reviewTargetId">
+      <input type="hidden" id="reviewJobId">
+
+      <div class="field-group" style="margin-bottom:14px">
+        <label>Star Rating <span class="required">*</span></label>
+        <div style="display:flex;gap:8px;justify-content:center;padding:8px 0" id="reviewStarButtons">
+          <button type="button" class="btn-secondary" data-star="1" onclick="selectReviewStar(1)" style="padding:8px 12px">1 ★</button>
+          <button type="button" class="btn-secondary" data-star="2" onclick="selectReviewStar(2)" style="padding:8px 12px">2 ★</button>
+          <button type="button" class="btn-secondary" data-star="3" onclick="selectReviewStar(3)" style="padding:8px 12px">3 ★</button>
+          <button type="button" class="btn-secondary" data-star="4" onclick="selectReviewStar(4)" style="padding:8px 12px">4 ★</button>
+          <button type="button" class="btn-secondary" data-star="5" onclick="selectReviewStar(5)" style="padding:8px 12px">5 ★</button>
+        </div>
+        <input type="hidden" id="reviewRatingValue" value="5">
+      </div>
+
+      <div class="field-group" style="margin-bottom:18px">
+        <label>Written Review (Optional)</label>
+        <textarea id="reviewCommentInput" rows="3" maxlength="500" placeholder="Share honest feedback about punctuality, work quality, or timely wage payment..."></textarea>
+      </div>
+
+      <button type="button" class="btn-primary" style="width:100%;justify-content:center" onclick="submitReviewFromModal()">
+        ⭐ Submit Verified Review
+      </button>
+    </div>
+  </div>
+
+  <!-- VIEW REVIEWS MODAL -->
+  <div class="modal-overlay" id="reviewsListModal">
+    <div class="modal-box" style="max-width:560px">
+      <button class="modal-close-x" onclick="closeReviewsListModal()">✕</button>
+      <div class="modal-title" id="reviewsListTitle" style="font-size:1.25rem;margin-bottom:6px">⭐ Verified Reviews</div>
+      <div class="modal-sub" id="reviewsListSub" style="margin-bottom:14px">Genuine feedback from completed job assignments.</div>
+      <div id="reviewsListBody" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div>
     </div>
   </div>
 
@@ -1339,7 +2352,7 @@
   </div>
 
   <!-- TOAST MESSAGE -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- SCRIPT INCLUDES -->
   <script src="/static/js/translations.js"></script>

@@ -1,10 +1,10 @@
-// Complete 8-Language Dictionary for DailyWork Unified Platform
+// Complete 8-Language Dictionary for Labour Link Platform
 const TRANSLATIONS = {
   en: {
     // Gateway
-    "app.name": "DailyWork",
-    "gateway.tag": "India's Local Labor Network",
-    "gateway.title": "Welcome to <em>DailyWork</em>",
+    "app.name": "Labour Link",
+    "gateway.tag": "Smart Employment System for Daily Wage Workers",
+    "gateway.title": "Welcome to <em>Labour Link</em>",
     "gateway.sub": "Connecting verified daily wage workers with local contractors & employers in real-time.",
     "gateway.question": "Who are you?",
     "gateway.worker.title": "I am a Worker",
@@ -43,7 +43,6 @@ const TRANSLATIONS = {
     "auth.btn.sendOtp": "Send OTP Via SMS",
     "auth.otp.label": "Enter 6-Digit Verification Code",
     "auth.btn.verify": "Verify & Continue",
-    "auth.btn.autofill": "⚡ Auto-Fill Demo OTP",
     "auth.resend": "Resend OTP in",
     "auth.admin.pwd.label": "Admin Password",
     "auth.admin.pwd.ph": "Enter your password",
@@ -60,7 +59,7 @@ const TRANSLATIONS = {
     "worker.hero.title": "Register as a<br><em>Daily Worker</em>",
     "worker.hero.sub": "Join thousands of skilled workers connecting with local employers. Get hired for the work you're best at.",
     "worker.stat.workers": "Registered Workers",
-    "worker.stat.jobs": "Jobs Posted Today",
+    "worker.stat.jobs": "Active Jobs",
     "worker.stat.wage": "Avg. Daily Wage",
     "worker.tabs.register": "📝 Register Profile",
     "worker.tabs.availableJobs": "💼 Available Jobs Near You",
@@ -191,7 +190,7 @@ const TRANSLATIONS = {
     "admin.liveList": "Live Work List",
     "admin.account": "Account",
     "admin.settings": "Settings",
-    "admin.greeting": "Good day, Suresh 👋",
+    "admin.greeting": "Good day",
     "admin.greetingSub": "Here's what's happening across your job posts and site crews today.",
     "admin.postNewBtn": "+ Post New Job",
 
@@ -201,7 +200,7 @@ const TRANSLATIONS = {
     "admin.stat.activeReg": "Active Regions",
     "admin.stat.nextJob": "Hours to Next Job",
     "admin.countdown.label": "Next job starts in",
-    "admin.countdown.window": "Registration window open until",
+    "admin.countdown.window": "Next scheduled shift",
     "admin.recentJobs": "Recent Job Posts",
 
     // Admin Post Job
@@ -224,7 +223,7 @@ const TRANSLATIONS = {
 
     // Admin Workers Table
     "tbl.worker": "Worker", "tbl.trade": "Work Type", "tbl.exp": "Experience",
-    "tbl.distance": "Distance", "tbl.wage": "Daily Rate", "tbl.avail": "Availability",
+    "tbl.distance": "Travel / Area", "tbl.wage": "Daily Rate", "tbl.avail": "Availability",
     "tbl.status": "Status", "tbl.action": "Action", "tbl.confirm": "Confirm Worker",
     "tbl.search.ph": "🔍 Search by name, mobile, or address...",
     "tbl.allTrades": "All Work Types", "tbl.allStatuses": "All Statuses",
@@ -232,7 +231,7 @@ const TRANSLATIONS = {
     // Live Work List
     "live.title": "Live Work List",
     "live.sub": "This live roster activates 1 hour before scheduled shift start.",
-    "live.badge": "Work starts in 58 minutes",
+    "live.badge": "Active Confirmed Roster",
     "live.alert": "Live list is active! Showing all confirmed workers ready for on-site check-in.",
     "live.smsBtn": "📱 SMS All Workers",
     "live.pdfBtn": "📥 Print / Save Dispatch PDF",
@@ -258,9 +257,9 @@ const TRANSLATIONS = {
   },
 
   hi: {
-    "app.name": "डेलीवर्क",
-    "gateway.tag": "भारत का स्थानीय श्रमिक नेटवर्क",
-    "gateway.title": "<em>डेलीवर्क</em> में आपका स्वागत है",
+    "app.name": "लेबर लिंक",
+    "gateway.tag": "दैनिक वेतनभोगी श्रमिकों के लिए स्मार्ट रोजगार प्रणाली",
+    "gateway.title": "<em>लेबर लिंक</em> में आपका स्वागत है",
     "gateway.sub": "सत्यापित दैनिक श्रमिकों को स्थानीय ठेकेदारों और नियोक्ताओं से तुरंत जोड़ें।",
     "gateway.question": "आप कौन हैं?",
     "gateway.worker.title": "मैं एक श्रमिक हूँ",
@@ -297,7 +296,6 @@ const TRANSLATIONS = {
     "auth.btn.sendOtp": "एसएमएस द्वारा ओटीपी भेजें",
     "auth.otp.label": "6 अंकों का ओटीपी कोड दर्ज करें",
     "auth.btn.verify": "सत्यापित करें और आगे बढ़ें",
-    "auth.btn.autofill": "⚡ डेमो ओटीपी स्वतः भरें",
     "auth.resend": "ओटीपी दोबारा भेजें",
     "auth.admin.pwd.label": "पासवर्ड",
     "auth.admin.pwd.ph": "अपना पासवर्ड दर्ज करें",
@@ -313,7 +311,7 @@ const TRANSLATIONS = {
     "worker.hero.title": "दैनिक श्रमिक के रूप में<br><em>पंजीकरण करें</em>",
     "worker.hero.sub": "हज़ारों कुशल श्रमिकों से जुड़ें जो स्थानीय नियोक्ताओं से जुड़ रहे हैं।",
     "worker.stat.workers": "पंजीकृत श्रमिक",
-    "worker.stat.jobs": "आज पोस्ट किए गए काम",
+    "worker.stat.jobs": "सक्रिय काम",
     "worker.stat.wage": "औसत दैनिक मज़दूरी",
     "worker.tabs.register": "📝 प्रोफ़ाइल पंजीकरण",
     "worker.tabs.availableJobs": "💼 आसपास उपलब्ध काम",
@@ -397,7 +395,7 @@ const TRANSLATIONS = {
     "admin.main": "मुख्य", "admin.dashboard": "डैशबोर्ड", "admin.postJob": "काम का अनुरोध पोस्ट करें",
     "admin.myJobs": "मेरी जॉब पोस्ट", "admin.workers": "कामगार", "admin.regWorkers": "पंजीकृत कामगार",
     "admin.liveList": "लाइव काम सूची", "admin.account": "खाता", "admin.settings": "सेटिंग्स",
-    "admin.greeting": "सुप्रभात, Suresh 👋", "admin.greetingSub": "आज आपकी जॉब पोस्ट और कामगारों की गतिविधि यहाँ है।",
+    "admin.greeting": "नमस्ते 👋", "admin.greetingSub": "आज आपकी जॉब पोस्ट और कामगारों की गतिविधि यहाँ है।",
     "admin.postNewBtn": "+ नया काम पोस्ट करें",
     "admin.stat.activeJobs": "सक्रिय जॉब पोस्ट", "admin.stat.workersReg": "पंजीकृत कामगार",
     "admin.stat.activeReg": "सक्रिय क्षेत्र", "admin.stat.nextJob": "अगले काम के घंटे",
@@ -424,7 +422,7 @@ const TRANSLATIONS = {
     "tbl.allTrades": "सभी काम के प्रकार", "tbl.allStatuses": "सभी स्थितियां",
 
     "live.title": "लाइव काम सूची", "live.sub": "यह सूची काम शुरू होने से 1 घंटा पहले सक्रिय होती है।",
-    "live.badge": "काम 58 मिनट में शुरू होगा", "live.alert": "लाइव सूची सक्रिय है! पुष्टि किए गए कामगारों का संपर्क विवरण नीचे है।",
+    "live.badge": "पुष्ट कामगार सूची सक्रिय", "live.alert": "लाइव सूची सक्रिय है! पुष्टि किए गए कामगारों का संपर्क विवरण नीचे है।",
     "live.smsBtn": "📱 सभी को एसएमएस भेजें", "live.pdfBtn": "📥 पीडीएफ डाउनलोड / प्रिंट करें", "live.copyBtn": "📋 सूची कॉपी करें",
 
     "settings.title": "खाता सेटिंग्स", "settings.profile": "ठेकेदार प्रोफ़ाइल",
@@ -439,9 +437,9 @@ const TRANSLATIONS = {
   },
 
   te: {
-    "app.name": "డైలీవర్క్",
-    "gateway.tag": "భారతదేశ స్థానిక కార్మిక నెట్‌వర్క్",
-    "gateway.title": "<em>డైలీవర్క్</em> కి స్వాగతం",
+    "app.name": "లేబర్ లింక్",
+    "gateway.tag": "రోజువారీ కూలీల కోసం స్మార్ట్ ఉపాధి వ్యవస్థ",
+    "gateway.title": "<em>లేబర్ లింక్</em> కి స్వాగతం",
     "gateway.sub": "ధృవీకరించబడిన రోజువారీ కార్మికులను స్థానిక కాంట్రాక్టర్లు మరియు యజమానులతో నేరుగా అనుసంధానించండి.",
     "gateway.question": "మీరు ఎవరు?",
     "gateway.worker.title": "నేను ఒక కార్మికుడిని",
@@ -464,7 +462,7 @@ const TRANSLATIONS = {
     "auth.admin.title": "అడ్మిన్ సైన్ ఇన్", "auth.admin.sub": "మీ కాంట్రాక్టర్ డ్యాష్‌బోర్డ్ మరియు ఉద్యోగాలను నిర్వహించండి.",
     "auth.mobile.label": "మొబైల్ నంబర్", "auth.mobile.ph": "10 అంకెల మొబైల్ నంబర్ ఎంటర్ చేయండి",
     "auth.btn.sendOtp": "SMS ద్వారా OTP పంపండి", "auth.otp.label": "6 అంకెల OTP కోడ్ నమోదు చేయండి",
-    "auth.btn.verify": "ధృవీకరించి కొనసాగించండి", "auth.btn.autofill": "⚡ డెమో OTP ఆటో-ఫిల్ చేయండి",
+    "auth.btn.verify": "ధృవీకరించి కొనసాగించండి",
     "auth.resend": "మళ్ళీ OTP పంపడానికి సమయం", "auth.admin.pwd.label": "పాస్‌వర్డ్", "auth.admin.pwd.ph": "పాస్‌వర్డ్ నమోదు చేయండి",
     "auth.admin.loginBtn": "పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి", "auth.admin.needAccount": "కొత్త అడ్మిన్ ఖాతా? OTP తో నమోదు చేసుకోండి",
     "auth.admin.hasAccount": "ఇప్పటికే ఖాతా ఉందా? పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి", "auth.admin.signupTitle": "అడ్మిన్ ఖాతా సృష్టించండి",
@@ -473,7 +471,7 @@ const TRANSLATIONS = {
     "worker.hero.tag": "🔨 పని పొందండి. ప్రతిరోజూ చెల్లింపు పొందండి.",
     "worker.hero.title": "రోజువారీ కార్మికుడిగా<br><em>నమోదు చేసుకోండి</em>",
     "worker.hero.sub": "స్థానిక యజమానులతో అనుసంధానమయ్యే వేలాది మంది కార్మికులతో చేరండి.",
-    "worker.stat.workers": "నమోదైన కార్మికులు", "worker.stat.jobs": "ఈరోజు పోస్ట్ చేసిన పనులు", "worker.stat.wage": "సగటు రోజువారీ వేతనం",
+    "worker.stat.workers": "నమోదైన కార్మికులు", "worker.stat.jobs": "క్రియాశీల పనులు", "worker.stat.wage": "సగటు రోజువారీ వేతనం",
     "worker.tabs.register": "📝 ప్రొఫైల్ నమోదు", "worker.tabs.availableJobs": "💼 సమీపంలో ఉన్న పనులు",
     "worker.voicehint": "🎤 టైప్ చేయడానికి బదులుగా మాట్లాడటానికి మైక్ నొక్కండి",
 
@@ -539,7 +537,7 @@ const TRANSLATIONS = {
     "admin.main": "ప్రధానం", "admin.dashboard": "డ్యాష్‌బోర్డ్", "admin.postJob": "పనిని పోస్ట్ చేయండి",
     "admin.myJobs": "నా ఉద్యోగ పోస్టులు", "admin.workers": "కార్మికులు", "admin.regWorkers": "నమోదైన కార్మికులు",
     "admin.liveList": "లైవ్ పని జాబితా", "admin.account": "ఖాతా", "admin.settings": "సెట్టింగ్స్",
-    "admin.greeting": "శుభోదయం, Suresh 👋", "admin.greetingSub": "ఈరోజు మీ పనులు మరియు కార్మికుల స్థితి ఇక్కడ చూడండి.",
+    "admin.greeting": "నమస్కారం 👋", "admin.greetingSub": "ఈరోజు మీ పనులు మరియు కార్మికుల స్థితి ఇక్కడ చూడండి.",
     "admin.postNewBtn": "+ కొత్త పనిని పోస్ట్ చేయండి",
     "admin.stat.activeJobs": "యాక్టివ్ జాబ్స్", "admin.stat.workersReg": "నమోదైన కార్మికులు",
     "admin.stat.activeReg": "పని ప్రాంతాలు", "admin.stat.nextJob": "తదుపరి పనికి గంటలు",
@@ -564,7 +562,7 @@ const TRANSLATIONS = {
     "tbl.allTrades": "అన్ని పని రకాలు", "tbl.allStatuses": "అన్ని స్థితులు",
 
     "live.title": "లైవ్ పని జాబితా", "live.sub": "పని ప్రారంభానికి 1 గంట ముందు ఈ జాబితా కనిపిస్తుంది.",
-    "live.badge": "పని 58 నిమిషాల్లో ప్రారంభమవుతుంది", "live.alert": "లైవ్ జాబితా యాక్టివ్‌గా ఉంది! ధృవీకరించబడిన కార్మికుల వివరాలు కింద ఉన్నాయి.",
+    "live.badge": "నిర్ధారించబడిన కార్మికుల జాబితా యాక్టివ్", "live.alert": "లైవ్ జాబితా యాక్టివ్‌గా ఉంది! ధృవీకరించబడిన కార్మికుల వివరాలు కింద ఉన్నాయి.",
     "live.smsBtn": "📱 అందరికీ SMS పంపండి", "live.pdfBtn": "📥 జాబితా డౌన్‌లోడ్ / ప్రింట్", "live.copyBtn": "📋 వివరాలు కాపీ చేయండి",
 
     "settings.title": "ఖాతా సెట్టింగ్స్", "settings.profile": "కాంట్రాక్టర్ ప్రొఫైల్",
@@ -579,9 +577,9 @@ const TRANSLATIONS = {
   },
 
   ta: {
-    "app.name": "டெய்லிவர்க்",
-    "gateway.tag": "இந்தியாவின் உள்ளூர் தொழிலாளர் நெட்வொர்க்",
-    "gateway.title": "<em>டெய்லிவர்க்</em>-க்கு வரவேற்கிறோம்",
+    "app.name": "லேபர் லிங்க்",
+    "gateway.tag": "தினசரி கூலித் தொழிலாளர்களுக்கான ஸ்மார்ட் வேலைவாய்ப்பு அமைப்பு",
+    "gateway.title": "<em>லேபர் லிங்க்</em>-க்கு வரவேற்கிறோம்",
     "gateway.sub": "தினசரி கூலித் தொழிலாளர்களை உள்ளூர் ஒப்பந்ததாரர்களுடன் உடனடியாக இணைக்கவும்.",
     "gateway.question": "நீங்கள் யார்?",
     "gateway.worker.title": "நான் ஒரு தொழிலாளி",
@@ -600,7 +598,7 @@ const TRANSLATIONS = {
     "auth.admin.title": "நிர்வாகி உள்நுழைவு", "auth.admin.sub": "உங்கள் ஒப்பந்ததாரர் டாஷ்போர்டை அணுகவும்.",
     "auth.mobile.label": "மொபைல் எண்", "auth.mobile.ph": "10 இலக்க மொபைல் எண்",
     "auth.btn.sendOtp": "SMS மூலம் OTP அனுப்பு", "auth.otp.label": "6 இலக்க OTP குறியீட்டை உள்ளிடவும்",
-    "auth.btn.verify": "சரிபார்த்து தொடரவும்", "auth.btn.autofill": "⚡ மாதிரி OTP தானாக நிரப்புக",
+    "auth.btn.verify": "சரிபார்த்து தொடரவும்",
     "auth.resend": "மீண்டும் OTP அனுப்ப", "auth.admin.pwd.label": "கடவுச்சொல்", "auth.admin.pwd.ph": "கடவுச்சொல்லை உள்ளிடவும்",
     "auth.admin.loginBtn": "கடவுச்சொல் மூலம் உள்நுழைக", "auth.admin.needAccount": "புதிய கணக்கு? OTP மூலம் பதிவு செய்",
     "auth.admin.hasAccount": "ஏற்கனவே கணக்கு உள்ளதா? கடவுச்சொல்லுடன் உள்நுழைக", "auth.admin.signupTitle": "நிர்வாகி கணக்கு உருவாக்கவும்",
@@ -609,7 +607,7 @@ const TRANSLATIONS = {
     "worker.hero.tag": "🔨 வேலை பெறுங்கள். தினமும் கூலி பெறுங்கள்.",
     "worker.hero.title": "தினசரி தொழிலாளியாக<br><em>பதிவு செய்யுங்கள்</em>",
     "worker.hero.sub": "உள்ளூர் முதலாளிகளுடன் இணையும் ஆயிரக்கணக்கான தொழிலாளர்களுடன் இணையுங்கள்.",
-    "worker.stat.workers": "பதிவுசெய்த தொழிலாளர்கள்", "worker.stat.jobs": "இன்று பதிவிடப்பட்ட வேலைகள்", "worker.stat.wage": "சராசரி தினசரி ஊதியம்",
+    "worker.stat.workers": "பதிவுசெய்த தொழிலாளர்கள்", "worker.stat.jobs": "செயலில் உள்ள வேலைகள்", "worker.stat.wage": "சராசரி தினசரி ஊதியம்",
     "worker.tabs.register": "📝 சுயவிவரப் பதிவு", "worker.tabs.availableJobs": "💼 அருகிலுள்ள வேலைகள்",
     "worker.voicehint": "🎤 தட்டச்சு செய்வதற்கு பதிலாக பேச மைக்கை அழுத்தவும்",
 
@@ -675,7 +673,7 @@ const TRANSLATIONS = {
     "admin.main": "முக்கியம்", "admin.dashboard": "டாஷ்போர்டு", "admin.postJob": "வேலை கோரிக்கையை இடுக",
     "admin.myJobs": "என் வேலைப் பதிவுகள்", "admin.workers": "தொழிலாளர்கள்", "admin.regWorkers": "பதிவு செய்த தொழிலாளர்கள்",
     "admin.liveList": "நேரடி வேலைப் பட்டியல்", "admin.account": "கணக்கு", "admin.settings": "அமைப்புகள்",
-    "admin.greeting": "வணக்கம், Suresh 👋", "admin.greetingSub": "இன்றைய வேலைகள் மற்றும் தொழிலாளர் நிலவரம் இதோ.",
+    "admin.greeting": "வணக்கம் 👋", "admin.greetingSub": "இன்றைய வேலைகள் மற்றும் தொழிலாளர் நிலவரம் இதோ.",
     "admin.postNewBtn": "+ புதிய வேலை இடுக",
     "admin.stat.activeJobs": "செயலில் உள்ள வேலைகள்", "admin.stat.workersReg": "பதிவு செய்த தொழிலாளர்கள்",
     "admin.stat.activeReg": "செயல்பாட்டு பகுதிகள்", "admin.stat.nextJob": "அடுத்த வேலை தொடங்கும் நேரம்",
@@ -700,7 +698,7 @@ const TRANSLATIONS = {
     "tbl.allTrades": "அனைத்து வேலை வகைகள்", "tbl.allStatuses": "அனைத்து நிலைகள்",
 
     "live.title": "நேரடி வேலைப் பட்டியல்", "live.sub": "வேலை தொடங்குவதற்கு 1 மணி நேரத்திற்கு முன் இந்த பட்டியல் நேரலையாகும்.",
-    "live.badge": "வேலை 58 நிமிடங்களில் தொடங்குகிறது", "live.alert": "நேரடி பட்டியல் செயலில் உள்ளது! தொழிலாளர்களின் தொடர்பு விவரங்கள் கீழே உள்ளன.",
+    "live.badge": "உறுதிப்படுத்தப்பட்ட பட்டியல் செயலில்", "live.alert": "நேரடி பட்டியல் செயலில் உள்ளது! தொழிலாளர்களின் தொடர்பு விவரங்கள் கீழே உள்ளன.",
     "live.smsBtn": "📱 அனைவருக்கும் SMS அனுப்பவும்", "live.pdfBtn": "📥 PDF பதிவிறக்கம் / அச்சிடவும்", "live.copyBtn": "📋 விவரங்களை நகலெடுக்கவும்",
 
     "settings.title": "கணக்கு அமைப்புகள்", "settings.profile": "ஒப்பந்ததாரர் சுயவிவரம்",
@@ -716,8 +714,8 @@ const TRANSLATIONS = {
 
   // Kannada, Urdu, Bengali, Marathi inherit all primary keys with native translations
   kn: {
-    "app.name": "ಡೈಲಿವರ್ಕ್", "gateway.tag": "ಭಾರತದ ಸ್ಥಳೀಯ ಕಾರ್ಮಿಕ ಜಾಲ",
-    "gateway.title": "<em>ಡೈಲಿವರ್ಕ್</em> ಗೆ ಸುಸ್ವಾಗತ",
+    "app.name": "ಲೇಬರ್ ಲಿಂಕ್", "gateway.tag": "ದೈನಂದಿನ ಕೂಲಿ ಕಾರ್ಮಿಕರಿಗಾಗಿ ಸ್ಮಾರ್ಟ್ ಉದ್ಯೋಗ ವ್ಯವಸ್ಥೆ",
+    "gateway.title": "<em>ಲೇಬರ್ ಲಿಂಕ್</em> ಗೆ ಸುಸ್ವಾಗತ",
     "gateway.sub": "ದೈನಂದಿನ ಕೂಲಿ ಕಾರ್ಮಿಕರನ್ನು ಸ್ಥಳೀಯ ಗುತ್ತಿಗೆದಾರರೊಂದಿಗೆ ನೇರವಾಗಿ ಸಂಪರ್ಕಿಸಿ.",
     "gateway.question": "ನೀವು ಯಾರು?",
     "gateway.worker.title": "ನಾನು ಒಬ್ಬ ಕಾರ್ಮಿಕ",
@@ -729,7 +727,7 @@ const TRANSLATIONS = {
     "gateway.features": "⚡ ತ್ವರಿತ ಮೊಬೈಲ್ OTP · 🗣️ 8 ಭಾಷೆಗಳಲ್ಲಿ ಧ್ವನಿ ಓದುವಿಕೆ · 📍 10-15 ಕಿಮೀ ಸ್ಥಳೀಯ ಹೊಂದಾಣಿಕೆ",
     "nav.worker": "ಕಾರ್ಮಿಕ ಪೋರ್ಟಲ್", "nav.admin": "ಅಡ್ಮಿನ್ ಪೋರ್ಟಲ್", "nav.switchRole": "ಪಾತ್ರ ಬದಲಿಸಿ", "nav.logout": "ಲಾಗ್ ಔಟ್", "nav.lang": "ಭಾಷೆ",
     "auth.worker.title": "ಕಾರ್ಮಿಕ ಪರಿಶೀಲನೆ", "auth.mobile.label": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ", "auth.btn.sendOtp": "SMS ಮೂಲಕ OTP ಕಳುಹಿಸಿ",
-    "auth.otp.label": "6 ಅಂಕಿಯ OTP ನಮೂದಿಸಿ", "auth.btn.verify": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮುಂದುವರಿಯಿರಿ", "auth.btn.autofill": "⚡ ಡೆಮೊ OTP ಆಟೋ-ಫಿಲ್",
+    "auth.otp.label": "6 ಅಂಕಿಯ OTP ನಮೂದಿಸಿ", "auth.btn.verify": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮುಂದುವರಿಯಿರಿ",
     "worker.hero.tag": "🔨 ಕೆಲಸ ಪಡೆಯಿರಿ. ಪ್ರತಿದಿನ ವೇತನ ಪಡೆಯಿರಿ.", "worker.hero.title": "ದೈನಂದಿನ ಕಾರ್ಮಿಕರಾಗಿ<br><em>ನೋಂದಾಯಿಸಿ</em>",
     "worker.tabs.register": "📝 ಪ್ರೊಫೈಲ್ ನೋಂದಣಿ", "worker.tabs.availableJobs": "💼 ಹತ್ತಿರದ ಲಭ್ಯವಿರುವ ಕೆಲಸಗಳು",
     "worker.voicehint": "🎤 ಟೈಪ್ ಮಾಡುವ ಬದಲು ಮಾತನಾಡಲು ಮೈಕ್ ಒತ್ತಿರಿ",
@@ -745,8 +743,8 @@ const TRANSLATIONS = {
   },
 
   ur: {
-    "app.name": "ڈیلی ورک", "gateway.tag": "ہندوستان کا مقامی مزدور نیٹ ورک",
-    "gateway.title": "<em>ڈیلی ورک</em> میں خوش آمدید",
+    "app.name": "لیبر لنک", "gateway.tag": "یومیہ اجرت مزدوروں کے لیے اسمارٹ روزگار نظام",
+    "gateway.title": "<em>لیبر لنک</em> میں خوش آمدید",
     "gateway.sub": "تصدیق شدہ یومیہ اجرت والے مزدوروں کو مقامی ٹھیکیداروں اور آجروں سے فوری طور پر جوڑیں۔",
     "gateway.question": "آپ کون ہیں؟",
     "gateway.worker.title": "میں ایک مزدور ہوں",
@@ -758,7 +756,7 @@ const TRANSLATIONS = {
     "gateway.features": "⚡ فوری موبائل او ٹی پی · 🗣️ 8 زبانوں میں آڈیو سنانے کی سہولت · 📍 10-15 کلومیٹر مقامی رابطہ",
     "nav.worker": "ورکر پورٹل", "nav.admin": "ایڈمن پورٹل", "nav.switchRole": "کردار تبدیل کریں", "nav.logout": "لاگ آؤٹ", "nav.lang": "زبان",
     "auth.worker.title": "مزدور کی تصدیق", "auth.mobile.label": "موبائل نمبر", "auth.btn.sendOtp": "ایس ایم ایس کے ذریعے او ٹی پی بھیجیں",
-    "auth.otp.label": "6 ہندسوں کا او ٹی پی درج کریں", "auth.btn.verify": "تصدیق کریں اور آگے بڑھیں", "auth.btn.autofill": "⚡ ڈیمو او ٹی پی خودکار بھریں",
+    "auth.otp.label": "6 ہندسوں کا او ٹی پی درج کریں", "auth.btn.verify": "تصدیق کریں اور آگے بڑھیں",
     "worker.hero.tag": "🔨 کام پائیں، روزانہ اجرت پائیں", "worker.hero.title": "یومیہ مزدور کے طور پر<br><em>رجسٹریشن کریں</em>",
     "worker.tabs.register": "📝 پروفائل رجسٹریشن", "worker.tabs.availableJobs": "💼 قریبی دستیاب کام",
     "worker.voicehint": "🎤 ٹائپ کرنے کے بجائے بولنے کے لیے مائیک دبائیں",
@@ -774,8 +772,8 @@ const TRANSLATIONS = {
   },
 
   bn: {
-    "app.name": "ডেইলিওয়ার্ক", "gateway.tag": "ভারতের স্থানীয় শ্রমিক নেটওয়ার্ক",
-    "gateway.title": "<em>ডেইলিওয়ার্ক</em> এ স্বাগতম",
+    "app.name": "লেবার লিংক", "gateway.tag": "দৈনিক মজুরি কর্মীদের জন্য স্মার্ট কর্মসংস্থান ব্যবস্থা",
+    "gateway.title": "<em>লেবার লিংক</em> এ স্বাগতম",
     "gateway.sub": "যাচাইকৃত দৈনিক মজুরি কর্মীদের স্থানীয় ঠিকাদার এবং নিয়োগকর্তাদের সাথে তাত্ক্ষণিকভাবে সংযুক্ত করুন।",
     "gateway.question": "আপনি কে?",
     "gateway.worker.title": "আমি একজন কর্মী",
@@ -787,7 +785,7 @@ const TRANSLATIONS = {
     "gateway.features": "⚡ তাৎক্ষণিক মোবাইল ওটিপি · 🗣️ ৮টি ভাষায় অডিও শোনার সুবিধা · 📍 ১০-১৫ কিমি দূরত্বে ম্যাচিং",
     "nav.worker": "কর্মী পোর্টাল", "nav.admin": "অ্যাডমিন পোর্টাল", "nav.switchRole": "ভূমিকা পরিবর্তন", "nav.logout": "লগআউট", "nav.lang": "ভাষা",
     "auth.worker.title": "কর্মী যাচাইকরণ", "auth.mobile.label": "মোবাইল নম্বর", "auth.btn.sendOtp": "এসএমএস মাধ্যমে ওটিপি পাঠান",
-    "auth.otp.label": "৬ সংখ্যার ওটিপি দিন", "auth.btn.verify": "যাচাই করুন ও এগিয়ে যান", "auth.btn.autofill": "⚡ ডেমো ওটিপি পূরণ করুন",
+    "auth.otp.label": "৬ সংখ্যার ওটিপি দিন", "auth.btn.verify": "যাচাই করুন ও এগিয়ে যান",
     "worker.hero.tag": "🔨 কাজ পান, প্রতিদিন মজুরি পান", "worker.hero.title": "দৈনিক কর্মী হিসেবে<br><em>নিবন্ধন করুন</em>",
     "worker.tabs.register": "📝 প্রোফাইল নিবন্ধন", "worker.tabs.availableJobs": "💼 কাছাকাছি কাজের সুযোগ",
     "worker.voicehint": "🎤 টাইপ করার বদলে বলতে মাইকে ট্যাপ করুন",
@@ -803,9 +801,9 @@ const TRANSLATIONS = {
   },
 
   mr: {
-    "app.name": "डेलीवर्क", "gateway.tag": "भारताचे स्थानिक कामगार नेटवर्क",
-    "gateway.title": "<em>डेलीवर्क</em> मध्ये आपले स्वागत आहे",
-    "gateway.sub": "प्रमाणित दैनिक मजुरांना स्थानिक कंत्रಾಟदार आणि मालकांशी थेट आणि जलद जोडा.",
+    "app.name": "लेबर लिंक", "gateway.tag": "दैनिक मजुरी कामगारांसाठी स्मार्ट रोजगार प्रणाली",
+    "gateway.title": "<em>लेबर लिंक</em> मध्ये आपले स्वागत आहे",
+    "gateway.sub": "प्रमाणित दैनिक मजुरांना स्थानिक कंत्राटदार आणि मालकांशी थेट आणि जलद जोडा.",
     "gateway.question": "तुम्ही कोण आहात?",
     "gateway.worker.title": "मी एक कामगार आहे",
     "gateway.worker.desc": "रोजचे काम शोधा, आपल्या कौशल्यांची नोंदणी करा आणि हमी मजुरीसह थेट काम मिळवा.",
@@ -816,7 +814,7 @@ const TRANSLATIONS = {
     "gateway.features": "⚡ जलद मोबाइल ओटीपी · 🗣️ ८ भाषांमध्ये बोलून ऐकण्याची सोय · 📍 १०-१५ किमी स्थानिक जोडणी",
     "nav.worker": "कामगार पोर्टल", "nav.admin": "अॅडमिन पोर्टल", "nav.switchRole": "रोल बदला", "nav.logout": "लॉग आउट", "nav.lang": "भाषा",
     "auth.worker.title": "कामगार पडताळणी", "auth.mobile.label": "मोबाइल नंबर", "auth.btn.sendOtp": "एसएमएस द्वारे ओटीपी पाठवा",
-    "auth.otp.label": "६ अंकी ओटीपी टाका", "auth.btn.verify": "पडताळणी करा आणि पुढे जा", "auth.btn.autofill": "⚡ डेमो ओटीपी भरा",
+    "auth.otp.label": "६ अंकी ओटीपी टाका", "auth.btn.verify": "पडताळणी करा आणि पुढे जा",
     "worker.hero.tag": "🔨 काम मिळवा. रोज मजुरी मिळवा.", "worker.hero.title": "दैनिक कामगार म्हणून<br><em>नोंदणी करा</em>",
     "worker.tabs.register": "📝 प्रोफाइल नोंदणी", "worker.tabs.availableJobs": "💼 जवळ उपलब्ध कामे",
     "worker.voicehint": "🎤 टाइप करण्याऐवजी बोलण्यासाठी माइक दाबा",
@@ -831,6 +829,150 @@ const TRANSLATIONS = {
     "voice.micHint": "🎤 बोलण्यासाठी माइक दाबा", "voice.speaking": "🔊 वाचून दाखवले जात आहे...", "tts.readPage": "🔊 तपशील ऐका"
   }
 };
+
+// Shared multilingual speech, loading & validation extensions across all 8 languages
+const EXTRA_I18N = {
+  en: {
+    "voice.ttsUnsupported": "🔊 Text-to-speech is not supported on this browser.",
+    "voice.sttUnsupported": "🎤 Voice typing is not supported on this browser. Please type directly.",
+    "voice.listening": "🎤 Listening... speak your answer now",
+    "voice.captured": "✓ Captured:",
+    "voice.errGeneric": "🎤 Could not capture voice clearly. Please try again or type manually.",
+    "voice.errDenied": "🎤 Microphone permission blocked. Enable mic access in browser settings or type manually.",
+    "voice.errNoSpeech": "🎤 No speech detected. Please speak closer to the mic.",
+    "val.nameMobile": "⚠️ Please enter your full name and a valid 10-digit mobile number.",
+    "val.pincode": "⚠️ Pincode must be 6 digits.",
+    "val.tradeWage": "⚠️ Select your primary trade and a valid daily wage.",
+    "val.jobStep1": "⚠️ Select a valid future/today work date and a daily wage (₹200–₹5000).",
+    "val.jobStep2": "⚠️ Enter a valid site address and 6-digit pincode.",
+    "jobs.loading": "Loading available jobs near you...",
+    "jobs.openSlots": "vacancies open",
+    "jobs.filled": "Positions Filled"
+  },
+  hi: {
+    "voice.ttsUnsupported": "🔊 इस ब्राउज़र में बोलकर सुनाने की सुविधा उपलब्ध नहीं है।",
+    "voice.sttUnsupported": "🎤 इस ब्राउज़र में वॉइस टाइपिंग उपलब्ध नहीं है। कृपया टाइप करें।",
+    "voice.listening": "🎤 सुन रहे हैं... अब बोलें",
+    "voice.captured": "✓ दर्ज हुआ:",
+    "voice.errGeneric": "🎤 आवाज़ स्पष्ट नहीं मिली। कृपया फिर बोलें या टाइप करें।",
+    "voice.errDenied": "🎤 माइक्रोफ़ोन अनुमति बंद है। सेटिंग्स में अनुमति दें या टाइप करें।",
+    "voice.errNoSpeech": "🎤 कोई आवाज़ नहीं सुनाई दी। कृपया दोबारा बोलें।",
+    "val.nameMobile": "⚠️ कृपया पूरा नाम और 10 अंकों का सही मोबाइल नंबर दर्ज करें।",
+    "val.pincode": "⚠️ पिनकोड 6 अंकों का होना चाहिए।",
+    "val.tradeWage": "⚠️ अपना मुख्य काम और सही दैनिक मज़दूरी चुनें।",
+    "val.jobStep1": "⚠️ सही कार्य तिथि और दैनिक मज़दूरी (₹200–₹5000) दर्ज करें।",
+    "val.jobStep2": "⚠️ कार्य स्थल का पता और 6 अंकों का पिनकोड दर्ज करें।",
+    "jobs.loading": "आपके आसपास उपलब्ध काम लोड हो रहे हैं...",
+    "jobs.openSlots": "पद खाली",
+    "jobs.filled": "पद भर चुके हैं"
+  },
+  te: {
+    "voice.ttsUnsupported": "🔊 ఈ బ్రౌజర్‌లో వాయిస్ రీడింగ్ అందుబాటులో లేదు.",
+    "voice.sttUnsupported": "🎤 ఈ బ్రౌజర్‌లో వాయిస్ టైపింగ్ అందుబాటులో లేదు. దయచేసి టైప్ చేయండి.",
+    "voice.listening": "🎤 వింటున్నాం... ఇప్పుడు మాట్లాడండి",
+    "voice.captured": "✓ నమోదైంది:",
+    "voice.errGeneric": "🎤 వాయిస్ స్పష్టంగా వినిపించలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.",
+    "voice.errDenied": "🎤 మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. దయచేసి టైప్ చేయండి.",
+    "voice.errNoSpeech": "🎤 శబ్దం వినిపించలేదు. మైక్ దగ్గర మాట్లాడండి.",
+    "val.nameMobile": "⚠️ దయచేసి పూర్తి పేరు మరియు 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.",
+    "val.pincode": "⚠️ పిన్‌కోడ్ 6 అంకెలుగా ఉండాలి.",
+    "val.tradeWage": "⚠️ ప్రధాన పని విభాగం మరియు సరైన వేతనాన్ని ఎంచుకోండి.",
+    "val.jobStep1": "⚠️ పని తేదీ మరియు రోజువారీ వేతనం (₹200–₹5000) నమోదు చేయండి.",
+    "val.jobStep2": "⚠️ పని స్థలం చిరునామా మరియు 6 అంకెల పిన్‌కోడ్ ఇవ్వండి.",
+    "jobs.loading": "మీకు సమీపంలోని పనులు లోడ్ అవుతున్నాయి...",
+    "jobs.openSlots": "ఖాళీలు ఉన్నాయి",
+    "jobs.filled": "భర్తీ అయ్యాయి"
+  },
+  ta: {
+    "voice.ttsUnsupported": "🔊 இந்த உலாவியில் குரல் வாசிப்பு ஆதரிக்கப்படவில்லை.",
+    "voice.sttUnsupported": "🎤 இந்த உலாவியில் குரல் தட்டச்சு இல்லை. நேரடியாக தட்டச்சு செய்யவும்.",
+    "voice.listening": "🎤 கேட்கிறது... இப்போது பேசுங்கள்",
+    "voice.captured": "✓ பதிவு செய்யப்பட்டது:",
+    "voice.errGeneric": "🎤 குரல் தெளிவாகப் பதிவாகவில்லை. மீண்டும் முயற்சிக்கவும்.",
+    "voice.errDenied": "🎤 மைக்ரோஃபோன் அனுமதி இல்லை. அமைப்புகளில் அனுமதிக்கவும் அல்லது தட்டச்சு செய்யவும்.",
+    "voice.errNoSpeech": "🎤 பேச்சு எதுவும் கேட்கவில்லை. மீண்டும் பேசவும்.",
+    "val.nameMobile": "⚠️ முழு பெயர் மற்றும் 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.",
+    "val.pincode": "⚠️ அஞ்சல் குறியீடு 6 இலக்கமாக இருக்க வேண்டும்.",
+    "val.tradeWage": "⚠️ முதன்மைத் தொழிலையும் சரியான தினக்கூலியையும் தேர்வு செய்யவும்.",
+    "val.jobStep1": "⚠️ சரியான வேலை தேதி மற்றும் தினக்கூலி (₹200–₹5000) உள்ளிடவும்.",
+    "val.jobStep2": "⚠️ வேலை இட முகவரி மற்றும் 6 இலக்க அஞ்சல் குறியீட்டை உள்ளிடவும்.",
+    "jobs.loading": "அருகிலுள்ள வேலைகள் ஏற்றப்படுகின்றன...",
+    "jobs.openSlots": "காலியிடங்கள் உள்ளன",
+    "jobs.filled": "நிரம்பியது"
+  },
+  kn: {
+    "voice.ttsUnsupported": "🔊 ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಓದುವಿಕೆ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ.",
+    "voice.sttUnsupported": "🎤 ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಟೈಪಿಂಗ್ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಟೈಪ್ ಮಾಡಿ.",
+    "voice.listening": "🎤 ಕೇಳಲಾಗುತ್ತಿದೆ... ಈಗ ಮಾತನಾಡಿ",
+    "voice.captured": "✓ ದಾಖಲಾಗಿದೆ:",
+    "voice.errGeneric": "🎤 ಧ್ವನಿ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",
+    "voice.errDenied": "🎤 ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಟೈಪ್ ಮಾಡಿ ಮುಂದುವರಿಯಿರಿ.",
+    "voice.errNoSpeech": "🎤 ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಮಾತನಾಡಿ.",
+    "val.nameMobile": "⚠️ ದಯವಿಟ್ಟು ಪೂರ್ಣ ಹೆಸರು ಮತ್ತು 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.",
+    "val.pincode": "⚠️ ಪಿನ್‌ಕೋಡ್ 6 ಅಂಕಿಗಳಾಗಿರಬೇಕು.",
+    "val.tradeWage": "⚠️ ನಿಮ್ಮ ಮುಖ್ಯ ಕೆಲಸ ಮತ್ತು ದೈನಂದಿನ ವೇತನವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+    "val.jobStep1": "⚠️ ಕೆಲಸದ ದಿನಾಂಕ ಮತ್ತು ದೈನಂದಿನ ವೇತನ (₹200–₹5000) ನಮೂದಿಸಿ.",
+    "val.jobStep2": "⚠️ ಕೆಲಸದ ಸ್ಥಳದ ವಿಳಾಸ ಮತ್ತು 6 ಅಂಕಿಯ ಪಿನ್‌ಕೋಡ್ ನಮೂದಿಸಿ.",
+    "jobs.loading": "ಹತ್ತಿರದ ಕೆಲಸಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ...",
+    "jobs.openSlots": "ಸ್ಥಾನಗಳು ಖಾಲಿ ಇವೆ",
+    "jobs.filled": "ಸ್ಥಾನಗಳು ಭರ್ತಿಯಾಗಿವೆ"
+  },
+  ur: {
+    "voice.ttsUnsupported": "🔊 اس براؤزر میں آواز سے پڑھنے کی سہولت دستیاب نہیں ہے۔",
+    "voice.sttUnsupported": "🎤 اس براؤزر میں وائس ٹائپنگ دستیاب نہیں ہے۔ براہ کرم ٹائپ کریں۔",
+    "voice.listening": "🎤 سن رہے ہیں... اب بولیں",
+    "voice.captured": "✓ درج ہو گیا:",
+    "voice.errGeneric": "🎤 آواز واضح نہیں ملی۔ دوبارہ کوشش کریں یا ٹائپ کریں۔",
+    "voice.errDenied": "🎤 مائیکروفون کی اجازت بند ہے۔ براہ کرم ٹائپ کریں۔",
+    "voice.errNoSpeech": "🎤 کوئی آواز نہیں سنی گئی۔ براہ کرم دوبارہ بولیں۔",
+    "val.nameMobile": "⚠️ براہ کرم پورا نام اور 10 ہندسوں کا درست موبائل نمبر درج کریں۔",
+    "val.pincode": "⚠️ پن کوڈ 6 ہندسوں کا ہونا چاہیے۔",
+    "val.tradeWage": "⚠️ اپنا بنیادی کام اور درست یومیہ اجرت منتخب کریں۔",
+    "val.jobStep1": "⚠️ درست کام کی تاریخ اور یومیہ اجرت (₹200–₹5000) درج کریں۔",
+    "val.jobStep2": "⚠️ کام کی جگہ کا پتہ اور 6 ہندسوں کا پن کوڈ درج کریں۔",
+    "jobs.loading": "آپ کے قریب دستیاب کام لوڈ ہو رہے ہیں...",
+    "jobs.openSlots": "اسامیاں خالی ہیں",
+    "jobs.filled": "تمام اسامیاں پر ہو چکی ہیں"
+  },
+  bn: {
+    "voice.ttsUnsupported": "🔊 এই ব্রাউজারে ভয়েস রিডিং সমর্থিত নয়।",
+    "voice.sttUnsupported": "🎤 এই ব্রাউজারে ভয়েস টাইপিং নেই। অনুগ্রহ করে টাইপ করুন।",
+    "voice.listening": "🎤 শোনা হচ্ছে... এখন বলুন",
+    "voice.captured": "✓ গৃহীত হয়েছে:",
+    "voice.errGeneric": "🎤 কথা স্পষ্ট শোনা যায়নি। আবার চেষ্টা করুন বা টাইপ করুন।",
+    "voice.errDenied": "🎤 মাইক্রোফোনের অনুমতি নেই। টাইপ করে লিখুন।",
+    "voice.errNoSpeech": "🎤 কোনো কথা শোনা যায়নি। মাইকের কাছে বলুন।",
+    "val.nameMobile": "⚠️ অনুগ্রহ করে পূর্ণ নাম এবং ১০ সংখ্যার মোবাইল নম্বর দিন।",
+    "val.pincode": "⚠️ পিনকোড ৬ সংখ্যার হতে হবে।",
+    "val.tradeWage": "⚠️ আপনার প্রধান কাজ এবং সঠিক দৈনিক মজুরি নির্বাচন করুন।",
+    "val.jobStep1": "⚠️ কাজের সঠিক তারিখ এবং দৈনিক মজুরি (₹200–₹5000) দিন।",
+    "val.jobStep2": "⚠️ কাজের জায়গার ঠিকানা এবং ৬ সংখ্যার পিনকোড দিন।",
+    "jobs.loading": "আপনার কাছাকাছি কাজ লোড হচ্ছে...",
+    "jobs.openSlots": "শূন্যপদ আছে",
+    "jobs.filled": "সব পদ পূর্ণ"
+  },
+  mr: {
+    "voice.ttsUnsupported": "🔊 या ब्राउझरमध्ये वाचून दाखवण्याची सुविधा उपलब्ध नाही.",
+    "voice.sttUnsupported": "🎤 या ब्राउझरमध्ये व्हॉइस टायपिंग उपलब्ध नाही. कृपया टाइप करा.",
+    "voice.listening": "🎤 ऐकत आहोत... आता बोला",
+    "voice.captured": "✓ नोंदवले:",
+    "voice.errGeneric": "🎤 आवाज स्पष्ट आला नाही. पुन्हा प्रयत्न करा किंवा टाइप करा.",
+    "voice.errDenied": "🎤 मायक्रोफोन परवानगी नाकारली आहे. कृपया टाइप करा.",
+    "voice.errNoSpeech": "🎤 आवाज ऐकू आला नाही. कृपया पुन्हा बोला.",
+    "val.nameMobile": "⚠️ कृपया पूर्ण नाव आणि १० अंकी मोबाइल नंबर प्रविष्ट करा.",
+    "val.pincode": "⚠️ पिनकोड ६ अंकी असणे आवश्यक आहे.",
+    "val.tradeWage": "⚠️ मुख्य कामाचा प्रकार आणि योग्य दैनिक मजुरी निवडा.",
+    "val.jobStep1": "⚠️ कामाची वैध तारीख आणि दैनिक मजुरी (₹200–₹5000) प्रविष्ट करा.",
+    "val.jobStep2": "⚠️ कामाच्या ठिकाणाचा पत्ता आणि ६ अंकी पिनकोड प्रविष्ट करा.",
+    "jobs.loading": "जवळपासची कामे लोड होत आहेत...",
+    "jobs.openSlots": "जागा रिक्त आहेत",
+    "jobs.filled": "जागा भरल्या आहेत"
+  }
+};
+
+Object.entries(EXTRA_I18N).forEach(([lang, entries]) => {
+  if (TRANSLATIONS[lang]) Object.assign(TRANSLATIONS[lang], entries);
+});
 
 // Fallback helper for missing keys in any language
 function getTranslation(lang, key) {

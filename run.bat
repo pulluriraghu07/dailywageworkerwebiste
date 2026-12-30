@@ -1,7 +1,7 @@
 @echo off
-title DailyWork Unified Platform
+title Labour Link – Smart Employment System for Daily Wage Workers
 echo ========================================================
-echo Starting DailyWork - Worker ^& Admin Labor Platform
+echo Starting Labour Link - Smart Employment System
 echo ========================================================
 python app.py
 pause

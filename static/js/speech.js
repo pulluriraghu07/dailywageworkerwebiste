@@ -1,4 +1,4 @@
-// DailyWork Speech & Audio Engine (TTS + STT + WebAudio Chime)
+// Labour Link Speech & Audio Engine (TTS + STT + WebAudio Chime)
 
 const VOICE_LANG_MAP = {
   en: 'en-IN',
@@ -13,7 +13,7 @@ const VOICE_LANG_MAP = {
 
 class SpeechEngine {
   constructor() {
-    this.synth = window.speechSynthesis || null;
+    this.synth = (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null;
     this.recognition = null;
     this.activeUtterance = null;
     this.activeMicBtn = null;
@@ -23,64 +23,92 @@ class SpeechEngine {
 
     if (this.synth) {
       this.loadVoices();
-      if (typeof speechSynthesis.onvoiceschanged !== 'undefined') {
-        speechSynthesis.onvoiceschanged = () => this.loadVoices();
+      try {
+        if (typeof this.synth.addEventListener === 'function') {
+          this.synth.addEventListener('voiceschanged', () => this.loadVoices());
+        } else if (typeof this.synth.onvoiceschanged !== 'undefined') {
+          this.synth.onvoiceschanged = () => this.loadVoices();
+        }
+      } catch {
+        // Ignore restricted WebView environments
       }
     }
   }
 
+  _tr(key, lang, fallback) {
+    const activeLang = lang || (typeof window !== 'undefined' && window.currentAppLang) || 'en';
+    if (typeof getTranslation === 'function') {
+      const val = getTranslation(activeLang, key);
+      if (val && val !== key) return val;
+    }
+    return fallback;
+  }
+
   loadVoices() {
     if (!this.synth) return;
-    this.voices = this.synth.getVoices();
+    try {
+      this.voices = this.synth.getVoices() || [];
+    } catch {
+      this.voices = [];
+    }
   }
 
   // --- TEXT TO SPEECH (TTS) ---
   speak(text, lang = 'en') {
-    if (!this.synth) {
-      if (typeof showToast === 'function') showToast("🔊 Text-to-speech is not supported on this browser.");
+    if (!this.synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      if (typeof showToast === 'function') {
+        showToast(this._tr('voice.ttsUnsupported', lang, '🔊 Text-to-speech is not supported on this browser.'));
+      }
       return;
     }
 
-    this.synth.cancel(); // Stop any active playback
+    try {
+      this.synth.cancel();
+    } catch {
+      // Ignore cancel errors on restricted browsers
+    }
 
-    const cleanText = String(text)
+    const cleanText = String(text || '')
       .replace(/[*#_~]/g, '')
       .replace(/<[^>]*>/g, '')
       .trim();
 
     if (!cleanText) return;
 
-    const targetLangCode = VOICE_LANG_MAP[lang] || 'en-IN';
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = targetLangCode;
-    utterance.rate = 0.93; // slightly slower for clear comprehension
-    utterance.pitch = 1.0;
+    try {
+      const targetLangCode = VOICE_LANG_MAP[lang] || 'en-IN';
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = targetLangCode;
+      utterance.rate = 0.93;
+      utterance.pitch = 1.0;
 
-    // Pick best matching native voice if available
-    const matchedVoice = this.voices.find(v => v.lang === targetLangCode) ||
-                         this.voices.find(v => v.lang.startsWith(targetLangCode.split('-')[0])) ||
-                         this.voices.find(v => v.lang.includes('IN'));
+      if (!this.voices.length) this.loadVoices();
+      const matchedVoice = this.voices.find(v => v.lang === targetLangCode) ||
+                           this.voices.find(v => v.lang.startsWith(targetLangCode.split('-')[0])) ||
+                           this.voices.find(v => v.lang.includes('IN'));
+      if (matchedVoice) {
+        utterance.voice = matchedVoice;
+      }
 
-    if (matchedVoice) {
-      utterance.voice = matchedVoice;
+      utterance.onstart = () => {
+        document.body.classList.add('audio-speaking');
+      };
+
+      const cleanup = () => {
+        document.body.classList.remove('audio-speaking');
+        document.querySelectorAll('.speak-btn.active').forEach(b => b.classList.remove('active'));
+      };
+      utterance.onend = cleanup;
+      utterance.onerror = cleanup;
+
+      this.activeUtterance = utterance;
+      this.synth.speak(utterance);
+    } catch {
+      document.body.classList.remove('audio-speaking');
+      if (typeof showToast === 'function') {
+        showToast(this._tr('voice.ttsUnsupported', lang, '🔊 Text-to-speech is unavailable in this browser.'));
+      }
     }
-
-    utterance.onstart = () => {
-      document.body.classList.add('audio-speaking');
-    };
-
-    utterance.onend = () => {
-      document.body.classList.remove('audio-speaking');
-      document.querySelectorAll('.speak-btn.active').forEach(b => b.classList.remove('active'));
-    };
-
-    utterance.onerror = () => {
-      document.body.classList.remove('audio-speaking');
-      document.querySelectorAll('.speak-btn.active').forEach(b => b.classList.remove('active'));
-    };
-
-    this.activeUtterance = utterance;
-    this.synth.speak(utterance);
   }
 
   speakElement(btn, targetSelectorOrText, lang) {
@@ -99,7 +127,9 @@ class SpeechEngine {
   }
 
   stop() {
-    if (this.synth) this.synth.cancel();
+    if (this.synth) {
+      try { this.synth.cancel(); } catch {}
+    }
     document.body.classList.remove('audio-speaking');
     document.querySelectorAll('.speak-btn.active').forEach(b => b.classList.remove('active'));
   }
@@ -109,12 +139,11 @@ class SpeechEngine {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       if (typeof showToast === 'function') {
-        showToast("🎤 Speech recognition is not supported in this browser. Please type directly.");
+        showToast(this._tr('voice.sttUnsupported', lang, '🎤 Speech recognition is not supported in this browser. Please type directly.'));
       }
       return;
     }
 
-    // Toggle off if already listening on this field
     if (this.isListening && this.activeMicBtn === btnEl) {
       this.stopListening();
       return;
@@ -135,14 +164,13 @@ class SpeechEngine {
 
       const targetInput = document.getElementById(targetInputId);
       if (typeof showToast === 'function') {
-        showToast("🎤 Listening... speak your answer now");
+        showToast(this._tr('voice.listening', lang, '🎤 Listening... speak your answer now'));
       }
 
       this.recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        if (targetInput) {
+        const transcript = (event?.results?.[0]?.[0]?.transcript || '').trim();
+        if (targetInput && transcript) {
           if (targetInput.tagName === 'SELECT') {
-            // Find option matching spoken text
             const options = [...targetInput.options];
             const match = options.find(o => o.text.toLowerCase().includes(transcript.toLowerCase()));
             if (match) targetInput.value = match.value;
@@ -150,19 +178,25 @@ class SpeechEngine {
             targetInput.value = targetInput.value ? (targetInput.value + ' ' + transcript).trim() : transcript;
           }
 
-          // Trigger change & input events so dynamic updates (e.g. wage slider) take effect
           targetInput.dispatchEvent(new Event('input', { bubbles: true }));
           targetInput.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        if (typeof showToast === 'function') {
-          showToast(`✓ Captured: "${transcript}"`);
+        if (typeof showToast === 'function' && transcript) {
+          const prefix = this._tr('voice.captured', lang, '✓ Captured:');
+          showToast(`${prefix} "${transcript}"`);
         }
       };
 
       this.recognition.onerror = (e) => {
-        console.warn('Speech recognition error:', e.error);
+        const errCode = e?.error || '';
         if (typeof showToast === 'function') {
-          showToast("🎤 Could not capture voice clearly. Please try speaking again.");
+          if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+            showToast(this._tr('voice.errDenied', lang, '🎤 Microphone permission blocked. Enable mic access or type manually.'));
+          } else if (errCode === 'no-speech') {
+            showToast(this._tr('voice.errNoSpeech', lang, '🎤 No speech detected. Please speak closer to the mic.'));
+          } else {
+            showToast(this._tr('voice.errGeneric', lang, '🎤 Could not capture voice clearly. Please try again.'));
+          }
         }
         this.stopListening();
       };
@@ -172,9 +206,11 @@ class SpeechEngine {
       };
 
       this.recognition.start();
-    } catch (err) {
-      console.error(err);
+    } catch {
       this.stopListening();
+      if (typeof showToast === 'function') {
+        showToast(this._tr('voice.sttUnsupported', lang, '🎤 Speech recognition is unavailable here. Please type manually.'));
+      }
     }
   }
 
